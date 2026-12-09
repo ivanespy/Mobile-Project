@@ -1,6 +1,6 @@
 # Assignment 04 – 5G NR Simulation in ns-3: speaker notes
 
-Target length: **about 11–12 minutes** (10–12 minutes). Speaking speed assumed: about 130 words per minute.
+Target length: **about 11–11.5 minutes** (10–12 minutes). Speaking speed assumed: about 130 words per minute.
 Each slide has: the time, the speaker, the **key message** (the one thing the audience must remember),
 the spoken script, and the transition to the next slide.
 
@@ -21,12 +21,11 @@ The script is a guide, not a text to read word by word. Look at the slide while 
 | 11–12 | Radio environment (divider) + maps | Javier | 0:45 | 8:15 |
 | 13 | Mobile UE6 | Javier | 1:10 | 9:25 |
 | 14 | Delay over time | Javier | 0:40 | 10:05 |
-| 15 | Also analysed | Javier | 0:25 | 10:30 |
-| 16–17 | Conclusions (divider) + issues and recommendations | Javier | 0:55 | 11:25 |
-| 18 | Conclusions | Iván | 0:35 | 12:00 |
+| 15–16 | Conclusions (divider) + issues and recommendations | Javier | 0:55 | 11:00 |
+| 17 | Conclusions | Iván | 0:35 | 11:35 |
 
 The times are estimated from the word count of the script at a calm 130 words per minute (about
-11.5 minutes in total, about 10.5 at a normal speaking speed), plus a few seconds per slide change.
+11 minutes in total, about 10 at a normal speaking speed), plus a few seconds per slide change.
 
 Split by section:
 
@@ -34,10 +33,10 @@ Split by section:
 |---|---|---|---|
 | **Lara** | Opening and Scenario (scenario, NR configuration, traffic flows) | 1–5 | about 3:30 |
 | **Iván** | BWP saturation and QoS (scenarios A–D, latency, both PCAP slides) | 6–10 | about 4:00 |
-| **Javier** | Radio environment and mobility (REM, UE6, delay over time, also analysed), issues and recommendations | 11–17 | about 3:55 |
-| **Iván** | Final conclusions | 18 | about 0:35 |
+| **Javier** | Radio environment and mobility (REM, UE6, delay over time), issues and recommendations | 11–16 | about 3:30 |
+| **Iván** | Final conclusions | 17 | about 0:35 |
 
-In total: Lara about 3:30, Iván about 4:35, Javier about 3:55.
+In total: Lara about 3:30, Iván about 4:35, Javier about 3:30.
 
 Divider pages: just say the section name and click on.
 
@@ -226,26 +225,13 @@ cause is interference, not missing resources.
 >
 > UE6 has 5.5 milliseconds near a gNB, which is the 5 millisecond server link plus half a millisecond on the
 > radio. At the cell edge, before and after the handover, it rises to 35–80 milliseconds. The handover itself
-> causes no peak.
-
-**Transition:** "We also answered three more questions of the assignment."
-
----
-
-## Page 15 – Also analysed (Javier, 0:25)
-
-**Key message:** the remaining questions are answered; the details are in the report.
-
-> We compared the throughput per layer: for 68.8 kilobits per second of voice, the radio carries 108
-> because of headers and padding. We identified the control messages between UEs and gNBs and their
-> purpose. And the random access took 1.018 milliseconds for every UE, without collisions. All the details
-> are in the report.
+> does not really cause a peak.
 
 **Transition:** "To finish, the issues and our recommendations."
 
 ---
 
-## Pages 16–17 – Issues and recommendations (Javier, 0:55)
+## Pages 15–16 – Issues and recommendations (Javier, 0:55)
 
 **Key message:** we solved the problems we found, and each recommendation follows from a result.
 
@@ -263,7 +249,7 @@ cause is interference, not missing resources.
 
 ---
 
-## Page 18 – Conclusions (Iván, 0:35)
+## Page 17 – Conclusions (Iván, 0:35)
 
 **Key message:** the four take-aways.
 

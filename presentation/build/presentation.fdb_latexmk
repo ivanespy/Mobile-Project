@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796409345.6257 "presentation.tex" "presentation.pdf" "presentation" 1796409347.61836 0
+["pdflatex"] 1796843412.3422 "presentation.tex" "presentation.pdf" "presentation" 1796843417.22395 0
   "/etc/texmf/web2c/texmf.cnf" 1795814536.00177 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -298,10 +298,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1769369718 41603 27f93b3067076450172040dcd57ca8b3 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795814546 165211 6b08d096f3d0fe5ff6b266061a2b45e0 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795814554 2265669 8879f17a337a66e7085de385ab55016f ""
-  "build/presentation.aux" 1796409347.52575 4048 fb7aaf9a6e705e80de24d730f3ef0c32 "pdflatex"
-  "build/presentation.nav" 1796409347.52675 2524 e3ae7398f1927b55f74a683f078054da "pdflatex"
-  "build/presentation.out" 1796409347.52607 545 0a111a8033acdb4e272f48fa2ec4cd42 "pdflatex"
-  "build/presentation.toc" 1796409347.52675 247 c2afbed99e5ce99f83dcb83b37283ee4 "pdflatex"
+  "build/presentation.aux" 1796843416.93873 3920 8bc5d52e6990f5df7f96e8468fa0d00c "pdflatex"
+  "build/presentation.nav" 1796843416.94861 2432 89910be4407c25e0179c5b10b26905e7 "pdflatex"
+  "build/presentation.out" 1796843416.94277 545 0a111a8033acdb4e272f48fa2ec4cd42 "pdflatex"
+  "build/presentation.toc" 1796843416.94944 247 98e8b3cc5c58091a7463d52ddbc7da0b "pdflatex"
   "figures/4_latency_distribution.png" 1796401600 228424 2997cb9ac7010f35c2e06d24f07aa268 ""
   "figures/6_ue6_signal_sinr.png" 1796401600 308753 6d3963584fc4174043a4edcf6b209d85 ""
   "figures/7_delay_over_time_all.png" 1796401600 95559 6cab7c9361d0954b69cbd5c572c83a28 ""
@@ -310,7 +310,7 @@
   "figures/TCP_losses.png" 1796401600 91963 37cfc29baf36b63a1fb1257edc8f9e00 ""
   "figures/topology.tex" 1796401600 3254 704da7392b62ee4c70d4d6ab631d98fc ""
   "logo.png" 1796401602 41750 dda1b40f0c4a590e12809d15988a3667 ""
-  "presentation.tex" 1796409345.55714 13018 5931e51b0f15c5667383ba545eaae523 ""
+  "presentation.tex" 1796843412.03523 12454 dbb63754b12697f38f40fb5f622e4cbd ""
   "themevutlecture.sty" 1796401600 12805 e0d235f6af7ea0596d2bb86db75c7e03 ""
   (generated)
   "build/presentation.aux"

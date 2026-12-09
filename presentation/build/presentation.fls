@@ -1,4 +1,4 @@
-PWD /home/ivane/ns-3-dev/scratch/mobile_project/Presentation
+PWD /mnt/c/Users/ivane/OneDrive/Documents/semestre7/Mob Comm Systems/Mobile-Project/presentation
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
@@ -614,10 +614,6 @@ INPUT ./figures/7_delay_over_time_all.png
 INPUT ./figures/7_delay_over_time_all.png
 INPUT ./figures/7_delay_over_time_all.png
 INPUT ./figures/7_delay_over_time_all.png
-INPUT ./logo.png
-INPUT ./logo.png
-INPUT ./logo.png
-INPUT ./logo.png
 INPUT ./logo.png
 INPUT ./logo.png
 INPUT ./logo.png
