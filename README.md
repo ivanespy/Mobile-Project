@@ -1,7 +1,5 @@
 # Assignment 04 – 5G NR Simulation in NS-3 (MPA-KPM 26/27Z)
 
-Iván Espiau (295597), Javier Villanueva (296723), Lara Cólogan (295211)
-
 ## Contents
 
 | Path | Content |
