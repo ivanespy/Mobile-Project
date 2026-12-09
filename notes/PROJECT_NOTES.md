@@ -354,7 +354,20 @@ cd ~/ns-3-dev
       - 5.5 ms (= 5 ms SGi + ≈ 0.5 ms radio) while it is close to a gNB (2–4 s, after 9.3 s).
       - Window mean 35–80 ms (max ≈ 200 ms) in 4–6.5 s and 8–9 s = the edge zone of graph 6.
       - ≈ 16 ms in 1–2 s (link adaptation settling, the low SINR at the start).
-      - **No spike at the handover itself (6.66 s): ≈ 15 ms windows**, because X2 forwarding and RRC are ideal (0 delay) and the RA takes 1 ms.
+      - ~~No spike at the handover~~ **CORRECTED 2026-12-09: there IS a handover spike, hidden by the 0.5 s plot windows.**
+        DelayOverTime.txt (100 ms windows): 6.6 s window only 15 of 25 packets, 6.7 s window 33 packets, mean 42.6 ms, max 102 ms;
+        6.3–6.5 s and 6.8+ s are 5.6–5.9 ms. Averaged over 0.5 s this gives the ≈ 15 ms point (3× the 5.5 ms baseline).
+        So ≈ 100 ms interruption (packets held then delivered in a burst), not the 1 ms RA time. Report results.tex ≈ l.429 and slide 14 still say "no peak".
+        **Mechanism (checked in RxPacketTrace, DL BWP2 = UE6 only, rnti 4 in both cells):**
+        - Radio gap is only ≈ 8 ms: last TB from cell 1 at 6.65356 s, first TB from cell 2 at 6.66124 s.
+        - Then ≈ 85 ms in cell 2 with SINR stuck at ≈ −3.5 dB, MCS 0–6, small TBs (84–323 B), many corrupt TBs/HARQ retx
+          → service rate below the 2 Mbps arrival rate → queue builds.
+        - At 6.7454 s SINR jumps to ≈ +4 dB and MCS goes back to 8–20: most likely the next ideal-beamforming update
+          (BeamformingPeriodicity = 100 ms, main.cc l.371), i.e. the beams were still aimed for the old cell until then
+          (not proven: beam update times not logged).
+        - Before the HO (6.53–6.65 s, cell 1) SINR was already ≈ −1…+1 dB with MCS 6–12 and lots of HARQ retx (edge zone).
+        - So: handover-related, but the delay comes from ≈ 85 ms of very low rate after the HO (stale beam / link adaptation
+          restart in the target cell), not from a 100 ms gap in transmission.
       - The second bump (8–9 s) is AFTER the handover: UE6 is still ≈ 100 m from gNB1.
     - **Web:** very few points.
       - The 3GPP HTTP reading time (mean 30 s) means ≈ 1 page per UE in 15 s: UE2 1 object, UE3 14, UE4 1, UE5 39.
