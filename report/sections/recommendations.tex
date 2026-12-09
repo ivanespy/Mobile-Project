@@ -28,13 +28,14 @@ Section~\ref{sec:results}.
     about \qty{0}{\dB} on the gNB axis and below \qty{0}{\dB} over
     \qty{15}{\percent} of the area, and a fully loaded neighbour lowered the
     voice SINR from 36--51 to \qty{13.7}{\dB} (Section~\ref{sec:res-rem}).
-    Options are coordinated beamforming or scheduling (CoMP), different
+    Options are coordinated beamforming or scheduling between neighbouring
+    cells, different
     BWPs for the voice of neighbouring cells (frequency reuse),
     sectorisation, downtilt or power control, and a layout in which the
     gNBs do not face each other in line of sight.
-  \item \textbf{Limit bufferbloat in the Non-GBR flows.} The
+  \item \textbf{Limit the queueing delay of the Non-GBR flows.} The
     \qty{10}{\mebi\byte} RLC buffer produced delays of 200 to
-    \qty{760}{\ms}. A smaller buffer or active queue management, a separate
+    \qty{760}{\ms}. A smaller buffer, a separate
     QoS flow for the web so that it no longer waits behind the bulk UDP,
     and a rate limit or admission control for the saturating source (MBR)
     would keep the web usable.

@@ -37,8 +37,7 @@ Each traffic type has a default BWP, selected through its 5QI
 
 The remaining radio parameters are listed in Table~\ref{tab:nr}. The total
 gNB power of \qty{35}{\dBm} is split equally over the three BWPs. All links
-follow the 3GPP UMa model in line of sight, with shadowing
-disabled; the channel and the ideal beamforming vectors are
+follow the 3GPP UMa model in line of sight; the channel and the ideal beamforming vectors are
 updated every \qty{100}{\ms}. UE6 changes cell through the A3-RSRP handover
 algorithm: the handover starts once the RSRP of the neighbour cell has
 exceeded that of the serving cell by the \qty{3}{\dB} hysteresis for the
@@ -66,7 +65,7 @@ of the 5QI mapping. Setting \code{BwpSwitchHysteresis} of \code{NrUeRrc} to
     gNB transmit power   & \qty{35}{\dBm} in total, about \qty{30.2}{\dBm} per BWP \\
     Antenna height       & gNB \qty{25}{\m}, UE \qty{1.5}{\m} \\
     gNB antenna          & $4 \times 8$ array \\
-    Channel model        & 3GPP UMa, LOS, no shadowing \\
+    Channel model        & 3GPP UMa, LOS \\
     Channel update       & Every \qty{100}{\ms} \\
     Beamforming          & Ideal, updated every \qty{100}{\ms} \\
     Handover             & A3-RSRP, hysteresis \qty{3}{\dB}, TTT \qty{256}{\ms}, X2 \\
