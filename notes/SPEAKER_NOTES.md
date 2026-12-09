@@ -243,7 +243,7 @@ cause is interference, not missing resources.
 >
 > Our recommendations: give guaranteed traffic its own BWP; coordinate the interference between cells; for
 > voice, use pre-configured uplink grants and header compression; use smaller buffers and a separate flow for
-> the web; trigger the handover earlier; and always average several seeds and longer runs.
+> the web; and trigger the handover earlier.
 
 **Transition:** "Iván will summarise."
 

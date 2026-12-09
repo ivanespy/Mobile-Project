@@ -276,6 +276,15 @@ cd ~/ns-3-dev
 
     - **Voice UL from UE0:**
       - PDCP 80.8 → RLC 83.2 kbit/s: 2070 RLC PDUs = **3 segments per packet**, because the first grant after an SR is small
+        **Checked 2026-12-09 with NS_LOG (NrUeMac + NrRlcUm, 1.25 s run, UE0 packet at 1.040 s):**
+        - 1.040: PDCP PDU 202 B (172 B voice + 8 UDP + 20 IP + 2 PDCP) in the RLC; BSR 204 → SR (no grant yet)
+        - 1.0413: bootstrap grant (scheduler asks 12+2+3 = 17 B, smallest allocation = 88 B TB at MCS 28):
+          88 − 3 MAC subheader − 5 short BSR = 80 → RLC PDU 2 B header + **78 B** segment; 124 B left
+        - 1.0428: grant for the BSR → RLC gets exactly its reported queue (124 B) but needs 2 B header → **122 B** segment, **2 B left**
+          (the RLC reports the leftover segment without the header it will need: ns-3 LTE-style RLC UM accounting quirk)
+        - 1.0528: BSR "4" for the 2 leftover bytes (≈ 10 ms later, cause of the gap not checked) → grant 1.0543 → **2 B** segment (4 B PDU = the min 4 in the stats)
+        - Packet complete ≈ 1.0543 → ≈ 14–15 ms: most of the 15 ms voice UL delay is waiting for those last 2 bytes.
+        - UE1's first segment is 51 B (smaller bootstrap TB in cell 2). RLC UL stats: PDU size min 4, mean 69.3, max 194.
       - MAC 142.1 kbit/s: padding + BSR MAC CE
       - UE1's UL MAC incl. HARQ retransmissions: 177.0 kbit/s (60 kB retransmitted)
     - **UE6 DL 2 Mbps:**
