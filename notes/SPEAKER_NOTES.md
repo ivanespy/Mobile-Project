@@ -255,8 +255,8 @@ cause is interference, not missing resources.
 
 > To conclude: a separate BWP is the strongest protection for guaranteed traffic. The non-guaranteed flows
 > absorb the congestion as hundreds of milliseconds of delay and TCP time-outs. The losses of the mobile UE
-> come from the cell edge, not from the handover. And our limits: one seed per scenario, short runs, and
-> ideal control signalling between the gNBs.
+> come from the cell edge, not from the handover. And when voice shares its BWP, what hurts it is the
+> interference from the neighbour cell, not a lack of resources, so the QoS scheduler performs like PF.
 >
 > Thank you for your attention. We are happy to answer your questions.
 
