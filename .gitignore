@@ -1,0 +1,16 @@
+# LaTeX build output (latexmk puts it in build/, see .latexmkrc)
+build/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.bbl
+*.blg
+
+# macOS
+.DS_Store
