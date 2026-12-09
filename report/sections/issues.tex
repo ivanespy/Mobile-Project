@@ -1,0 +1,46 @@
+% =============================================================================
+%  IV. Issues encountered and how they were resolved
+%  Sources: PROJECT_NOTES.md sections 3, 4, 7 and finding 15.
+% =============================================================================
+\section{Issues Encountered and Their Resolution}\label{sec:issues}
+
+\textbf{Downlink ignoring the 5QI-to-BWP mapping.} The first saturation
+runs did not behave as configured. The slot numbers in the reception
+trace, which reveal the numerology and therefore the BWP of each block,
+showed that in the downlink the voice traffic used BWP1 and the web and
+UE6 traffic BWP2. In nr~5.1 a UE moves its primary BWP to the strongest
+one, and the BWP manager of the gNB then sends all the downlink data of
+that UE there, whatever the 5QI. Setting \code{BwpSwitchHysteresis} to
+\qty{1000}{\dB} disables this switch (Section~\ref{sec:config-nr}). The
+first batch of saturation runs was invalid and all the scenarios were run
+again.
+
+\textbf{Assertion in the QoS scheduler.} Scenario D stopped at
+\qty{14.36}{\s} (directly measured) on the assertion \code{weight > 0} at line 179 of
+\path{nr-mac-scheduler-ue-info-qos.h}, which was found with GNU debugger (gdb). Under
+saturation the scheduler can leave a UE with a potential throughput of
+zero, which makes the weight of equation ~\eqref{eq:qosweight} zero. This is a
+defect of the 5G-LENA QoS scheduler rather than of the scenario. As a
+workaround, all four scenarios run for \qty{14}{\s}; since the simulation
+is deterministic, they match longer runs up to that time.
+
+\textbf{Radio environment map figures.} The gnuplot scripts written by the
+REM helper produced images without any text, because the Helvetica font
+was missing, and without node labels, because the scripts define the
+labels after the plot commands. The maps were therefore drawn again from
+the raw REM output files with a Python script (Fig.~\ref{fig:rem}).
+
+\textbf{NetAnim.} The core nodes first appeared at random positions: their
+positions must be set with \code{SetConstantPosition} before the animation
+interface is created. Part of the original coordinates were negative and
+fell outside the NetAnim grid, so the origin of the scenario was moved to
+$(50, 150)$~m; the results did not change.
+
+\textbf{Run time and storage.} A saturated run handles about 700\,000
+packets, takes 9 to 13 minutes (1.5 minutes for the normal run) and writes
+about \qty{1}{\giga\byte} of PCAP files and traces (all directly measured
+on the runs). The script always
+writes into a \code{results} folder relative to the working directory, so
+simultaneous runs need separate directories; a shell script starts
+scenarios A to D in parallel, each in its own folder and with NetAnim
+disabled.

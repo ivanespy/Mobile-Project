@@ -1,0 +1,63 @@
+% =============================================================================
+%  V. Recommendations for improving network performance
+%  Source: PROJECT_NOTES.md section 7c (each one backed by a finding).
+% =============================================================================
+\section{Recommendations for Improving Network Performance}\label{sec:recs}
+
+Each recommendation below follows from one of the results of
+Section~\ref{sec:results}.
+
+\begin{enumerate}
+  \item \textbf{Give GBR traffic its own BWP.} The voice call was identical
+    with and without saturation as long as it had a BWP of its own
+    (Section~\ref{sec:res-sat}). If voice must share a BWP, a QoS-aware
+    scheduler alone is not enough, since D performed like C and the damage
+    came from inter-cell interference, not from missing resources.
+  \item \textbf{Shorten the voice uplink access.} About \qty{15}{\ms} of
+    the 16--\qty{17}{\ms} voice delay is uplink access
+    (Section~\ref{sec:res-delay}). Configured grants (semi-persistent
+    scheduling) every \qty{20}{\ms}, as used for VoNR, would remove most of
+    it, and a larger first grant after a scheduling request would avoid
+    splitting each packet into three RLC segments.
+  \item \textbf{Compress the voice headers.} Headers add
+    \qty{16}{\percent} to the voice payload and the MAC level
+    \qty{57}{\percent} (Section~\ref{sec:res-layers}). In a real VoNR call,
+    ROHC reduces the \qty{40}{\byte} IP/UDP/RTP header to about
+    \qty{3}{\byte}.
+  \item \textbf{Coordinate inter-cell interference.} The worst-case SINR is
+    about \qty{0}{\dB} on the gNB axis and below \qty{0}{\dB} over
+    \qty{15}{\percent} of the area, and a fully loaded neighbour lowered the
+    voice SINR from 36--51 to \qty{13.7}{\dB} (Section~\ref{sec:res-rem}).
+    Options are coordinated beamforming or scheduling (CoMP), different
+    BWPs for the voice of neighbouring cells (frequency reuse),
+    sectorisation, downtilt or power control, and a layout in which the
+    gNBs do not face each other in line of sight.
+  \item \textbf{Limit bufferbloat in the Non-GBR flows.} The
+    \qty{10}{\mebi\byte} RLC buffer produced delays of 200 to
+    \qty{760}{\ms}. A smaller buffer or active queue management, a separate
+    QoS flow for the web so that it no longer waits behind the bulk UDP,
+    and a rate limit or admission control for the saturating source (MBR)
+    would keep the web usable.
+  \item \textbf{Improve the cell edge.} UE6 crossed a 70--\qty{125}{\m}
+    zone with an SINR of $-10$ to \qty{+5}{\dB}, delays of
+    35--\qty{80}{\ms} and \qty{2.3}{\percent} loss
+    (Section~\ref{sec:res-ue6}). A smaller A3 hysteresis and time-to-trigger
+    (for example 1--\qty{2}{\dB} and 100--\qty{160}{\ms}) would trigger the
+    handover earlier, at the risk of ping-pong, to be checked with several
+    seeds. A denser deployment (an inter-site distance of \qty{200}{\m} is
+    large at \qty{28}{\GHz}) or more power, beam tracking faster than
+    \qty{100}{\ms}, and RLC AM for loss-sensitive flows, which would
+    recover the 77 lost packets at the cost of delay, would also help.
+  \item \textbf{Make link adaptation more conservative.} A SYN was lost
+    because it was sent with MCS~22 while the SINR was \qty{12.9}{\dB},
+    which stalled the TCP connection for \qty{3}{\s}
+    (Section~\ref{sec:res-pcap}). A safer MCS for the first packets,
+    outer-loop link adaptation and HARQ retransmission of such blocks would
+    prevent it.
+  \item \textbf{Strengthen the simulation method.} The handover time varied
+    by several seconds between seeds and the web traffic is random, so
+    results should be averaged over several \opt{RngRun} values and runs of
+    at least \qty{60}{\s}. The QoS-scheduler assertion should be reported
+    to the 5G-LENA developers, and the ideal RRC and X2 should be kept in
+    mind: the real handover interruption is longer than the one simulated.
+\end{enumerate}

@@ -1,0 +1,139 @@
+% =============================================================================
+%  I. Description of the network scenario               (tasks 2.1, 2.2, 2.4)
+%  Sources: PROJECT_NOTES.md sections 2, 3 and 7d. Option defaults, UE
+%  placement and routing checked in main.cc.
+% =============================================================================
+\section{Description of the Network Scenario}\label{sec:scenario}
+
+The network is simulated in ns-3.48 with the 5G-LENA \code{nr} module,
+version~5.1. A single script, \code{main.cc}, builds the
+radio access network, the core network, the remote hosts, the applications
+and the traces. Fig.~\ref{fig:topology} shows the topology.
+
+\begin{figure}[!t]
+  \centering
+  \input{figures/topology}
+  \caption{Simulated network. The radio part is drawn to scale in the
+    $x$--$y$ plane (positions are given as $(x, y)$ in metres); the EPC and the remote hosts are placed logically.
+    Red: gNBs (gNB0 serves cell~1, gNB1 serves cell~2); green: voice UEs;
+    blue: web UEs; orange: mobile UE6 and its path during the \qty{15}{\s}
+    run. UE$i$ has the address 7.0.0.$(i{+}2)$. The SGi links have a one-way
+    delay of \qty{5}{\ms}; the S1-U, S5 and X2 links have zero delay.}
+  \label{fig:topology}
+\end{figure}
+
+\subsection{Radio Access Network and Topology}\label{sec:scen-ran}
+
+The two gNBs, gNB0 and gNB1, are placed at $(50, 150)$~m and $(250, 150)$~m
+at a height of \qty{25}{\m}, which gives an inter-site distance of
+\qty{200}{\m}. gNB0 serves cell~1 and gNB1 serves cell~2. The six stationary
+UEs, UE0 to UE5, are created with \code{GridScenarioHelper} at a height of
+\qty{1.5}{\m}. Each of them is then placed \qty{50}{\m} from its gNB, at an
+azimuth of \ang{0}, \ang{120} or \ang{240}. UE$i$ is attached to
+gNB$(i \bmod 2)$, so cell~1 serves UE0, UE2 and UE4, and cell~2 serves UE1,
+UE3 and UE5. The seventh UE, UE6, is the mobile one and starts in cell~1.
+
+\subsection{Core Network and IP Addressing}\label{sec:scen-core}
+
+The core network is an EPC with a PGW, an SGW and an MME,
+all created by
+\code{NrPointToPointEpcHelper}. The gNBs are connected to the SGW
+through S1-U links and to each other through an X2 link, which they use
+during the handover. Two remote hosts act as servers on the Internet side:
+RH0 (10.1.0.2) and RH1 (10.2.0.2). Each host has its own point-to-point SGi
+link to the PGW with a one-way delay of \qty{5}{\ms}, which represents the
+path through the Internet. The S1-U, S5 and X2 links have zero delay, so the
+SGi links add the only wired delay in the network.
+
+The UEs obtain their addresses from the PGW: UE$i$ receives
+7.0.0.$(i{+}2)$, from 7.0.0.2 for UE0 to 7.0.0.8 for UE6. The EPC helper
+sets the default route of each UE towards the PGW, and each remote host has
+a static default route through its SGi link. All user traffic therefore
+crosses the PGW, the voice call included: a voice packet travels
+UE0 $\to$ gNB0 $\to$ SGW $\to$ PGW $\to$ SGW $\to$ gNB1 $\to$ UE1 and never
+reaches a remote host. The PGW is also the mobility anchor. UE6 keeps the
+address 7.0.0.8 after the handover; only its GTP-U tunnel moves from gNB0 to
+gNB1.
+
+\subsection{Relation to the 5G NSA Architecture}\label{sec:scen-nsa}
+
+The assignment asks for a 5G non-standalone (NSA) network. 
+The simulated network connects NR gNBs to a 4G EPC core (MME, SGW, PGW) 
+with GTP-U tunnels on S1-U and S5. This keeps the core architecture of 5G NSA, 
+but not its radio part. In real NSA (the option 3 family), an LTE eNB is
+the master node and carries the control plane, including RRC and mobility, while
+the NR gNB only adds user-plane capacity. Here there is no LTE anchor cell 
+and no dual connectivity: the gNBs handle RRC, random access and handover themselves.
+5G-LENA does not model the LTE anchor of NSA, so an NR access network connected to an EPC is the 
+standard way to simulate a 5G network with an EPC core in ns-3.
+\\
+\\
+\\
+
+
+
+\subsection{Mobility}\label{sec:scen-mob}
+
+The six stationary UEs keep constant positions. UE6 uses
+\code{ConstantVelocityMobilityModel}. It starts at $(80, 170)$~m,
+\qty{30}{\m} to the right of gNB0 and \qty{20}{\m} off the gNB axis, and
+moves in the $+x$ direction at \qty{10}{\m\per\s} (\opt{ueSpeed}). Its path,
+the line $y = 170$~m, is parallel to the gNB axis. UE6 passes the midpoint
+between the gNBs ($x = 150$~m, \qty{102}{\m} from each gNB) at
+$t = \qty{7}{\s}$ and ends the \qty{15}{\s} run at $x = 230$~m, about
+\qty{28}{\m} from gNB1. It is attached to gNB0 at the start, and the A3-RSRP
+handover algorithm (Section~\ref{sec:config-nr}) transfers it to gNB1 on the
+way. Section~\ref{sec:res-ue6} verifies this cell change in the logged
+results.
+
+\subsection{Traffic Overview}\label{sec:scen-traffic}
+
+The simulation carries three types of traffic. The application and QoS
+settings are given in Section~\ref{sec:config-qos}.
+\begin{itemize}
+  \item \textbf{Voice call:} UE0 (cell~1) and UE1 (cell~2) send each other a
+    constant \qty{80}{\kilo\bps} UDP stream, which models a phone call
+    between two UEs attached to different gNBs.
+  \item \textbf{Web browsing:} UE2 and UE3 browse from RH0, and UE4 and UE5
+    from RH1, with the 3GPP HTTP client and server applications over TCP.
+  \item \textbf{Mobile UE:} RH0 sends a \qty{2}{\mega\bps} UDP stream to UE6,
+    in the downlink only.
+\end{itemize}
+For the BWP saturation tests, the option \opt{satRate} adds a UDP downlink
+stream of the selected rate to each web UE
+(Section~\ref{sec:config-runs}).
+
+\subsection{Command-Line Parameters}\label{sec:scen-cli}
+
+The main parameters can be changed at run time with \code{-{}-name=value}
+arguments, without recompiling the script. Table~\ref{tab:cli} lists them
+with their default values. The options \opt{rem} and \opt{remBwpId} produce
+the radio environment maps (REM) of Section~\ref{sec:res-rem}. The global
+ns-3 option \opt{RngRun} selects the run of the random number generator and
+was used for the repeated runs in Section~\ref{sec:res-ue6}.
+
+\begin{table}[!t]
+  \caption{Command-Line Parameters of \code{main.cc}}
+  \label{tab:cli}
+  \centering
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Option & Default & Description \\
+    \midrule
+    \opt{simTime}            & \qty{15}{\s}       & Simulated time \\
+    \opt{gnbTxPower}         & \qty{35}{\dBm}     & Total gNB transmit power \\
+    \opt{centralFrequency}   & \qty{28}{\GHz}     & Carrier centre frequency \\
+    \opt{numerologyBwp0/1/2} & 2, 3, 4            & Numerology of each BWP \\
+    \opt{ueSpeed}            & \qty{10}{\m\per\s} & Speed of UE6 \\
+    \opt{scheduler}          & PF                 & Scheduler: PF, RR, MR or Qos \\
+    \opt{bwpVoice}           & 0                  & BWP of the voice flows \\
+    \opt{bwpWeb}             & 1                  & BWP of the web flows \\
+    \opt{satRate}            & 0 (off)            & Saturating rate per web UE \\
+    \opt{rem}                & 0                  & Generate a REM \\
+    \opt{remBwpId}           & 0                  & BWP of the REM \\
+    \opt{netanim}            & 1                  & Write the NetAnim file \\
+    \opt{RngRun}             & 1                  & Random-number run (ns-3) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

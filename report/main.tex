@@ -1,0 +1,90 @@
+% =============================================================================
+%  Assignment 4 -- 5G NR Simulation in NS-3 (MPA-KPM 26/27Z), report source
+%  Build:  latexmk        (settings in .latexmkrc, PDF = main.pdf)
+%  Layout: IEEEtran journal style, as in the course example report.
+%  Limit:  10 pages including figures.
+% =============================================================================
+\documentclass[journal,twoside]{IEEEtran}   % twoside: alternating headers as in the example
+
+% ---- fonts and encoding (IEEEtran already selects Times, Helvetica, Courier) -
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1em}      % fewer badly spaced lines around long class names
+
+% ---- maths and units ----------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, range-phrase={--}, range-units=single, list-units=single,
+         group-digits=integer,         % 10 710 B, but 6.65648 s without a digit space
+         retain-explicit-plus}         % keep "+5 dB"
+\DeclareSIUnit\dBm{dBm}
+\DeclareSIUnit\bps{bit/s}              % \qty{80}{\kilo\bps} -> 80 kbit/s
+
+% ---- tables -------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+% ---- figures and captions ("Fig. 1." and "TABLE I." as in the example) ------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[font=footnotesize, labelsep=period]{caption}
+\captionsetup[table]{name=TABLE, position=top, justification=centering}
+\usepackage{subcaption}
+\usepackage{flafter}                    % a float never appears before its first mention
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric, fit}
+
+% ---- references and links -----------------------------------------------------
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---- own macros -----------------------------------------------------------------
+\newcommand{\code}[1]{\texttt{#1}}         % class, file and variable names
+\newcommand{\opt}[1]{\texttt{-{}-#1}}      % command-line option of main.cc
+
+% ---- title block ----------------------------------------------------------------
+% One team member per line: name and student ID.
+% TODO: replace the placeholders with the real names and student IDs.
+\title{Assignment 04 (5G NR Simulation in NS-3)}
+\author{Iván Espiau, 295597\\
+        Javier Villanueva, 296723\\
+        Lara Cólogan, 295211 }
+% Running headers: empty (no text at the top of the pages, only the page number).
+\markboth{}{}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}   % bibliography: repeat author names, no dashes
+\maketitle
+
+\input{sections/introduction}    % unnumbered, written last
+\input{sections/scenario}        % I.   description of the network scenario
+\input{sections/configuration}   % II.  NR and application configuration
+\input{sections/results}         % III. results and analysis
+\input{sections/issues}          % IV.  issues encountered
+\input{sections/recommendations} % V.   recommendations
+\input{sections/conclusion}      % VI.  conclusion
+
+% Bibliography: every entry of references.bib is listed (\nocite{*}), in the order
+% of the file, without numbers and without citations in the text.
+\nocite{*}
+\makeatletter
+\renewcommand{\@biblabel}[1]{}           % no [1], [2], ... labels
+% Same list as IEEEtran's thebibliography, but each entry starts with a bullet
+% instead of a number, and its following lines are aligned with the text.
+\def\thebibliography#1{\section*{\refname}%
+  \footnotesize\vskip 0.3\baselineskip plus 0.1\baselineskip minus 0.1\baselineskip
+  \list{\textbullet}{\settowidth\labelwidth{\textbullet}\labelsep 0.5em
+          \leftmargin\labelwidth \advance\leftmargin\labelsep
+          \itemsep 2pt\relax
+          \usecounter{enumiv}\let\p@enumiv\@empty
+          \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \def\newblock{\hskip .11em plus .33em minus .07em}%
+  \sloppy\clubpenalty4000\widowpenalty4000\interlinepenalty500
+  \sfcode`\.=1000\relax}
+\makeatother
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

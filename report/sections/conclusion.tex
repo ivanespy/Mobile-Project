@@ -1,0 +1,32 @@
+% =============================================================================
+%  VI. Conclusion (summary of Sections III-V; no new results)
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+A 5G network with two gNBs, seven UEs, an EPC core and two remote hosts
+was simulated in ns-3 with 5G-LENA, using three \qty{100}{\MHz} BWPs with
+numerologies 2, 3 and 4 in the \qty{28}{\GHz} band. The core follows the
+NSA architecture, while the radio access is NR only.
+
+The saturation tests show that a separate BWP is the most effective
+protection for GBR traffic: with the web BWP saturated, the voice call was
+unaffected. When voice shared the saturated BWP it degraded only slightly
+and stayed within the error budget of 5QI~1, and the cause was inter-cell
+interference rather than a lack of resources, which is why the QoS
+scheduler performed like PF. The Non-GBR flows absorbed the congestion
+through queueing delays of hundreds of milliseconds, and TCP stalled with
+retransmission time-outs.
+
+The mobile UE changed cell at \qty{6.656}{\s}, slightly before the
+midpoint, in a handover whose random access took about \qty{1}{\ms}. Its
+losses came from a cell-edge zone of low SINR and HARQ retransmissions, not
+from the handover, and the handover time varied by several seconds with the
+random seed. The per-layer analysis showed the fixed header cost of small
+voice packets and the HARQ overhead at the cell edge; the random access took
+\qty{1.018}{\ms} for every UE, and most of the voice delay was uplink
+access.
+
+The results come from one seed per scenario, short runs and ideal RRC and
+X2, and the cause of the low SINR of UE6 at the cell edge remains open.
+Repeating the runs with several seeds and longer durations is the natural
+next step.

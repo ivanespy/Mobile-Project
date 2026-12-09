@@ -1,0 +1,311 @@
+% ======================================================================
+% Assignment 04 - 5G NR simulation in ns-3 (5G-LENA) - Presentation
+% ======================================================================
+\documentclass[aspectratio=1610]{beamer}
+
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{ucs}
+\usepackage{graphicx}
+\usepackage{listings} % required by themevutlecture.sty (\lstset)
+\usepackage{color}
+\usepackage{pgfpages}
+\usepackage{booktabs}
+
+% Needed only for figures/topology.tex (same packages as the report)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+
+% pgfpages (TeX Live 2025) already defines the "6 on 1" layout that the theme
+% declares again; forget the built-in one so the theme can declare it without error.
+\makeatletter
+\expandafter\let\csname pgfpages@layoutbefore@6 on 1\endcsname\@undefined
+\expandafter\let\csname pgfpages@layout@6 on 1\endcsname\@undefined
+\makeatother
+
+\usepackage[FEKT]{themevutlecture}
+
+% The theme starts each section with a divider page; no navigation icons in the footer.
+\setbeamertemplate{navigation symbols}{}
+
+\graphicspath{{figures/}}
+\newcommand{\opt}[1]{\texttt{-{}-#1}}   % command-line option of main.cc
+
+% ----------------------------------------------------------------------
+\title{5G NR Simulation in ns-3}
+\subtitle{Assignment 04 --- 5G-LENA, BWP saturation and mobility}
+\author{Iv\'an Espiau, Javier Villanueva, Lara C\'ologan}
+\institute{Brno University of Technology, Czechia}
+\date{\small December 2026}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ======================================================================
+\section{Scenario}
+% ======================================================================
+\begin{frame}{Scenario}
+    \begin{columns}[c]
+        \column{0.62\textwidth}
+        \centering
+        \resizebox{\textwidth}{!}{\input{figures/topology.tex}}
+
+        \column{0.36\textwidth}
+        \begin{itemize}
+            \item 2 gNBs (28\,GHz, 200\,m apart), EPC core, 2 remote hosts
+            \item 5G NSA: EPC core, NR-only radio (no LTE anchor)
+            \item 7 UEs: 2 voice, 4 web, 1 mobile (10\,m/s, handover)
+            \item IPs from the PGW: UE$i$ = 7.0.0.($i$+2);
+                  RH0 10.1.0.2, RH1 10.2.0.2
+            \item All traffic crosses the PGW, also the voice call;
+                  UE6 keeps its IP after the handover
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{NR configuration: one BWP per traffic class}
+    \centering
+    \begin{tabular}{c c c c c l}
+        \toprule
+        \textbf{BWP} & $\mu$ & \textbf{SCS} & \textbf{Slot} & \textbf{Resource blocks} & \textbf{Service} \\
+        \midrule
+        0 & 2 & 60\,kHz  & 0.25\,ms   & 138 & Voice (GBR)            \\
+        1 & 3 & 120\,kHz & 0.125\,ms  & 69  & Web (Non-GBR)          \\
+        2 & 4 & 240\,kHz & 0.0625\,ms & 34  & Mobile UE6 stream (Non-GBR) \\
+        \bottomrule
+    \end{tabular}
+    \bigskip
+
+    % Both boxes top-aligned and with the same fixed height (two lines)
+    \begin{columns}[T]
+        \column{0.45\textwidth}
+        \begin{block}{Radio}
+            \begin{minipage}[t][2\baselineskip][t]{\linewidth}\raggedright
+                3 $\times$ 100\,MHz, 35\,dBm per gNB, UMa LOS, PF scheduler
+            \end{minipage}
+        \end{block}
+        \column{0.45\textwidth}
+        \begin{block}{Mobility}
+            \begin{minipage}[t][2\baselineskip][t]{\linewidth}\raggedright
+                A3-RSRP handover, 3\,dB hysteresis, \mbox{time-to-trigger} 256\,ms, X2
+            \end{minipage}
+        \end{block}
+    \end{columns}
+    \bigskip
+
+    {\small Command-line options: \opt{simTime}, \opt{gnbTxPower},
+    \opt{numerologyBwp0/1/2}, \opt{ueSpeed}, \opt{scheduler},
+    \opt{bwpVoice}, \opt{bwpWeb}, \opt{satRate}, \opt{rem}, \opt{RngRun}}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Traffic and QoS flows}
+    \centering
+    \small
+    \begin{tabular}{@{}l l l l c@{}}
+        \toprule
+        \textbf{Service} & \textbf{Between} & \textbf{Traffic} & \textbf{Type} & \textbf{BWP} \\
+        \midrule
+        Voice call        & UE0 $\leftrightarrow$ UE1        & UDP, 80\,kbit/s       & GBR     & 0 \\
+        Web browsing      & UE2, UE3 $\leftrightarrow$ RH0   & HTTP over TCP         & Non-GBR & 1 \\
+                          & UE4, UE5 $\leftrightarrow$ RH1   &                       &         &   \\
+        Mobile UE6 stream & RH0 $\to$ UE6                    & UDP, 2\,Mbit/s        & Non-GBR & 2 \\
+        Saturating load (B--D) & $\to$ each web UE           & UDP, 150\,Mbit/s each & Non-GBR & 1 or 0 \\
+        \bottomrule
+    \end{tabular}
+
+    \bigskip
+    \begin{itemize}
+        \item Each service has its own QoS flow, recognised by its ports
+        \item Each QoS flow is sent on its own BWP
+        \item The saturating load shares the web flow, so web packets wait behind it
+    \end{itemize}
+\end{frame}
+
+% ======================================================================
+\section{BWP saturation and QoS}
+% ======================================================================
+\begin{frame}{BWP saturation test: scenarios A--D}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}l l c c c@{}}
+        \toprule
+        & \textbf{Setup} & \textbf{Voice UE1$\to$UE0} & \textbf{Web downlink} & \textbf{Saturating UDP} \\
+        & & delay (ms) / loss & median (ms) / $>$PDB & Mbit/s received / loss \\
+        \midrule
+        A & Reference, no saturation              & 17.32 / 0          & 6.5 / 0\,\%      & -- \\
+        B & 4 $\times$ 150\,Mbit/s UDP on web BWP & 17.32 / 0          & 107.5 / 9.6\,\%  & 433.9 / 28.0\,\% \\
+        C & Web + UDP on voice BWP, PF            & 19.98 / 0.31\,\%   & 279.5 / 43.8\,\% & 394.7 / 34.5\,\% \\
+        D & As C, QoS scheduler                   & 20.83 / 0.63\,\%   & 380.5 / 54.3\,\% & 396.1 / 34.3\,\% \\
+        \bottomrule
+    \end{tabular}
+
+    \bigskip
+    \begin{itemize}
+        \item 14\,s runs, results from FlowMonitor
+        \item Voice: GBR, 5QI~1 (PDB 100\,ms)\quad Web and UDP: Non-GBR, 5QI~8 (PDB 300\,ms)
+        \item The saturating UDP shares the web QoS flow, so web packets wait behind it
+    \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{GBR vs.\ Non-GBR when a BWP is saturated}
+    \begin{columns}[c]
+        \column{0.50\textwidth}
+          \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio,trim=472.8 564 4.8 67.2, clip]{4_latency_distribution}\\[1mm]
+          \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio,trim=9.6 288 470.4 343.2, clip]{4_latency_distribution}
+
+        \column{0.48\textwidth}
+        \begin{exampleblock}{Own BWP (B)}
+            Voice unchanged, \alert{packet for packet}: constant delay, no jitter\\
+            A call needs this stable delay, so voice gets its own BWP
+        \end{exampleblock}
+        \begin{alertblock}{Shared BWP (C, D)}
+            Voice: $+$0.7--3.5\,ms, jitter up to 3\,ms, $\le$0.63\,\% loss\\
+            Web: median 280--380\,ms, TCP stalls
+        \end{alertblock}
+        \begin{block}{Why the QoS scheduler $\approx$ PF}
+            Cause is inter-cell interference: SINR 36--51 $\to$ 13.7\,dB
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{PCAP: TCP handshake and HTTP download}
+    \centering
+    \includegraphics[width=\textwidth, trim=0 54.75 156.75 64.5, clip]{TCP_handshake_web_download.png}\\[1mm]
+    {\small Web session of UE5 (7.0.0.7) in the RH1 capture of the normal run; times relative to the first SYN (1.0176\,s)}
+
+    \medskip
+    \begin{itemize}
+        \item Handshake completes after \alert{11.6\,ms}
+        \item 350\,B request $\to$ main object of 2634\,B (1460 + 1174\,B)
+        \item Embedded objects one per round trip (every 23\,ms)
+        \item RTT: 11.5\,ms minimum, 20--22\,ms average, 212\,ms maximum
+    \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{PCAP: TCP losses}
+    \centering
+    \includegraphics[width=\textwidth, trim=0 0 96 0, clip]{TCP_losses.png}\\[1mm]
+    {\small Normal run: 5 downlink segments lost at 0.78\,s (1.79\,s of simulation time)}
+
+    \medskip
+    \begin{itemize}
+        \item 3 duplicate ACKs, 2 fast retransmissions, 3 further retransmissions
+        \item Agrees with PDCP (277 sent, 272 received) and the 1.8\,\% FlowMonitor loss
+        \item Saturated run C: mean RTT 20\,ms $\to$ \alert{813\,ms} (max.\ 8.6\,s),
+              time-out doubling (3.17, 5.38, 9.81\,s), spurious retransmissions
+    \end{itemize}
+\end{frame}
+
+% ======================================================================
+\section{Radio environment and mobility}
+% ======================================================================
+\begin{frame}{Radio environment maps}
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio, trim=0 549.4 0 47.6, clip]{8_rem_all_bwps.png}
+    \medskip
+
+    \begin{columns}
+        \column{0.32\textwidth}
+        \centering \alert{Covered}\\ SNR $>$ 0.7\,dB everywhere
+        \column{0.32\textwidth}
+        \centering \alert{15\,\%} of the area\\ worst-case SINR $<$ 0\,dB
+        \column{0.32\textwidth}
+        \centering Worst zone: \alert{between the gNBs}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Mobile UE6: signal, SINR and handover}
+    \begin{columns}[c]
+        \column{0.58\textwidth}
+        \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{6_ue6_signal_sinr.png}
+
+        \column{0.40\textwidth}
+        \begin{itemize}
+            \item Handover at \alert{6.656\,s}, RA $\approx$ 1\,ms
+            \item Losses from the \alert{cell-edge zone} (SINR $-10$ to $+5$\,dB), not from the handover
+            \item Handover time moves \alert{6.7--10.3\,s} with the seed
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Delay of each UE over time}
+    \begin{columns}[c]
+        \column{0.62\textwidth}
+        \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{7_delay_over_time_all.png}
+
+        \column{0.36\textwidth}
+        \begin{itemize}
+            \item Voice: flat 16--17\,ms, \alert{94\,\%} is uplink access
+            \item UE6: 5.5\,ms near a gNB, 35--80\,ms at the edge
+            \item No peak at handover
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Also analysed (details in the report)}
+    \begin{itemize}
+        \item \textbf{Layers:} voice needs \alert{108\,kbit/s} on the radio for
+              68.8\,kbit/s of application data (headers and padding)
+        \bigskip
+        \item \textbf{Control messages:} broadcast, access, scheduling, uplink
+              requests and feedback, each with its purpose
+        \bigskip
+        \item \textbf{Random access:} \alert{1.018\,ms} for every UE, no collisions
+    \end{itemize}
+\end{frame}
+
+% ======================================================================
+\section{Conclusions}
+% ======================================================================
+\begin{frame}{Issues and recommendations}
+    \begin{columns}[t]
+        \column{0.48\textwidth}
+        \textbf{Issues solved}
+        \begin{itemize}
+            \item DL ignored 5QI$\to$BWP mapping
+            \item QoS scheduler assertion (\texttt{weight > 0})
+            \item REM plots, NetAnim positions
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{Recommendations}
+        \begin{itemize}
+            \item GBR on its \alert{own BWP}
+            \item Coordinate inter-cell interference
+            \item Configured grants and ROHC for voice
+            \item Smaller buffers, separate web QoS flow
+            \item Earlier handover (smaller A3 hysteresis and time-to-trigger)
+            \item Several seeds and longer runs
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{Conclusions}
+    \begin{enumerate}
+        \item A separate BWP is the \alert{strongest protection} for GBR traffic.
+        \item Non-GBR flows absorb congestion as delay (hundreds of ms) and TCP time-outs.
+        \item UE6 losses come from the \alert{cell edge}, not from the handover.
+        \item Limits: one seed, short runs, ideal RRC/X2.
+    \end{enumerate}
+    \vfill
+    \begin{center}
+        \Large Thank you --- questions?
+    \end{center}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,67 @@
+% =============================================================================
+%  Fig. 1 -- topology of the simulated network (input by sections/scenario.tex)
+%  Radio part to scale, in metres (positions from main.cc, block 4); the core
+%  and the remote hosts are placed logically. Colours as in the NetAnim view:
+%  gNB red, voice UE green, web UE blue, UE6 orange, hosts purple, core grey.
+% =============================================================================
+\begin{tikzpicture}[
+    x=0.24mm, y=0.24mm, font=\scriptsize, >={Stealth[length=1.5mm]},
+    gnb/.style={regular polygon, regular polygon sides=3, draw=black,
+                fill=red!85!black, inner sep=0pt, minimum size=3.6mm},
+    ue/.style={circle, draw=black, inner sep=0pt, minimum size=2.1mm},
+    voice/.style={ue, fill=green!60!black},
+    web/.style={ue, fill=blue!75!black},
+    mobile/.style={ue, fill=orange},
+    box/.style={draw=black!70, rounded corners=1pt, inner sep=1.5pt,
+                minimum height=3.8mm, align=center},
+    core/.style={box, fill=black!15, minimum width=8.5mm},
+    host/.style={box, fill=violet!25},
+    wire/.style={draw=black!55, line width=0.5pt},
+    tick/.style={font=\tiny, text=black!70, inner sep=1pt},
+    every label/.style={inner sep=1pt},
+  ]
+
+  % ---- radio part, to scale (metres) -----------------------------------------
+  \draw[black!12, step=50] (0,100) grid (300,200);
+  \foreach \x in {0,50,...,300} \node[tick, below] at (\x,98) {\x};
+  \foreach \y in {100,150,200}  \node[tick, left]  at (-2,\y) {\y};
+  \node[tick, anchor=west] at (312,93) {$x$ (m)};
+  \node[tick] at (-12,212) {$y$ (m)};
+
+  % X2 link, drawn as an arc so that it does not run through UE0
+  \draw[wire, dashed] (50,150) to[bend right=35] node[below] {X2} (250,150);
+
+  % path of UE6 during the 15 s run: x = 80 m -> 230 m at 10 m/s
+  \draw[->, orange!85!black, line width=0.8pt] (80,170) -- (230,170);
+  \node[above] at (180,170) {10 m/s};
+
+  \node[gnb, label={210:gNB0}] (G0) at (50,150)  {};
+  \node[gnb, label={-30:gNB1}] (G1) at (250,150) {};
+
+  \node[voice,  label=below:UE0] at (100,150)   {};
+  \node[voice,  label=above:UE1] at (225,193.3) {};
+  \node[web,    label=right:UE2] at (25,106.7)  {};
+  \node[web,    label=above:UE3] at (300,150)   {};
+  \node[web,    label=above:UE4] at (25,193.3)  {};
+  \node[web,    label=right:UE5] at (225,106.7) {};
+  \node[mobile, label=above:UE6] at (80,170)    {};
+
+  % ---- core network and remote hosts (logical placement) ---------------------
+  \node[core] (PGW) at (150,282) {PGW};
+  \node[core] (SGW) at (150,254) {SGW};
+  \node[core] (MME) at (230,254) {MME};
+  \node[draw=black!50, dashed, rounded corners=2pt, inner sep=2pt,
+        fit=(PGW)(SGW)(MME)] (EPC) {};
+  \node[anchor=east] at (EPC.west) {EPC};
+  \node[host] (RH0) at (45,316)  {RH0\\10.1.0.2};
+  \node[host] (RH1) at (255,316) {RH1\\10.2.0.2};
+
+  \draw[wire] (RH0) -- node[above, sloped] {SGi, 5 ms} (PGW);
+  \draw[wire] (PGW) -- node[above, sloped] {SGi, 5 ms} (RH1);
+  \draw[wire] (PGW) -- node[right] {S5} (SGW);
+  \draw[wire] (SGW) -- (MME);
+  \draw[wire] (SGW.south) -- (150,228) -| (G0.north);
+  \draw[wire] (150,228) -| (G1.north);
+  \node[below] at (100,228) {S1-U};
+  \node[below] at (200,228) {S1-U};
+\end{tikzpicture}

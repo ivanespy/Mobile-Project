@@ -1,0 +1,5 @@
+\babel@toc {english}{}\relax 
+\beamer@sectionintoc {1}{Scenario}{2}{0}{1}
+\beamer@sectionintoc {2}{BWP saturation and QoS}{6}{0}{2}
+\beamer@sectionintoc {3}{Radio environment and mobility}{11}{0}{3}
+\beamer@sectionintoc {4}{Conclusions}{16}{0}{4}

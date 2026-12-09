@@ -1,0 +1,19 @@
+% =============================================================================
+%  Introduction (unnumbered, as in the example report)
+% =============================================================================
+\section*{Introduction}
+
+The objective of this assignment is to simulate a 5G non-standalone network
+in the ns-3 simulator with the 5G-LENA module, to configure its NR
+parameters and to evaluate and analyse its performance. The simulated
+scenario contains two gNBs operating at \qty{28}{\GHz} with three BWPs of
+different numerology, an EPC core, two remote hosts on the Internet side
+and seven UEs: two UEs in a voice call, four UEs browsing the web and one
+mobile UE that is handed over from one gNB to the other. Section~\ref{sec:scenario}
+describes the scenario and Section~\ref{sec:config} its configuration. Section~\ref{sec:results}
+presents the results: the behaviour of GBR and Non-GBR flows when a BWP is
+saturated, the PCAP captures, the radio environment maps, the signal level
+and SINR of the mobile UE, the delay of each UE over time, the throughput
+at the application, RLC and MAC layers, the control messages and the
+random access. Sections~\ref{sec:issues} and~\ref{sec:recs} discuss the issues encountered and the
+recommendations, and Section~\ref{sec:conclusion} concludes the report.

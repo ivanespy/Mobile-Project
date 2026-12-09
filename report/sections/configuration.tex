@@ -1,0 +1,202 @@
+% =============================================================================
+%  II. Configuration settings: NR and application parameters  (tasks 2.3-2.5)
+%  Sources: PROJECT_NOTES.md sections 2, 3, 4, 5 and findings 9-12.
+% =============================================================================
+\section{Configuration Settings}\label{sec:config}
+
+This section gives the NR settings, the applications with their QoS flows,
+and the simulation runs from which the results of
+Section~\ref{sec:results} were obtained.
+
+\subsection{NR Radio Configuration}\label{sec:config-nr}
+
+The gNBs operate in the \qty{28}{\GHz} mmWave band (FR2). The carrier is
+divided into three adjacent \qty{100}{\MHz} BWPs with three different
+numerologies (Table~\ref{tab:bwp}). The numerology $\mu$ sets the subcarrier
+spacing to $15 \cdot 2^{\mu}$~kHz and the slot length to $2^{-\mu}$~ms,
+so a slot of BWP2 is four times shorter than a slot of BWP0.
+Each traffic type has a default BWP, selected through its 5QI
+(Section~\ref{sec:config-qos}).
+
+\begin{table}[!t]
+  \caption{Bandwidth Parts (\qty{100}{\MHz} Each)}
+  \label{tab:bwp}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}cccccl@{}}
+    \toprule
+    BWP & Centre & $\mu$ & SCS & Slots/ms & Default traffic \\
+    \midrule
+    0 & \qty{27.9}{\GHz} & 2 & \qty{60}{\kHz}  & 4  & Voice (5QI 1) \\
+    1 & \qty{28.0}{\GHz} & 3 & \qty{120}{\kHz} & 8  & Web, saturating (5QI 8) \\
+    2 & \qty{28.1}{\GHz} & 4 & \qty{240}{\kHz} & 16 & UE6 stream (5QI 80) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The remaining radio parameters are listed in Table~\ref{tab:nr}. The total
+gNB power of \qty{35}{\dBm} is split equally over the three BWPs. All links
+follow the 3GPP UMa model in line of sight, with shadowing
+disabled; the channel and the ideal beamforming vectors are
+updated every \qty{100}{\ms}. UE6 changes cell through the A3-RSRP handover
+algorithm: the handover starts once the RSRP of the neighbour cell has
+exceeded that of the serving cell by the \qty{3}{\dB} hysteresis for the
+whole \qty{256}{\ms} time-to-trigger, and the two gNBs prepare it over X2.
+RRC is ideal, which is the 5G-LENA default: RRC and X2 messages are
+delivered at once and use no radio resources. With an EPC, 5G-LENA runs RLC
+in unacknowledged mode (UM), so HARQ is the only retransmission mechanism.
+
+One setting departs from the defaults of nr~5.1. A UE normally moves its
+primary BWP to the strongest BWP (with a \qty{3}{\dB} hysteresis), and the
+gNB then sends all the downlink traffic of that UE on this BWP, regardless
+of the 5QI mapping. Setting \code{BwpSwitchHysteresis} of \code{NrUeRrc} to
+\qty{1000}{\dB} disables the switch, so every flow stays on the BWP of its
+5QI in both directions (Section~\ref{sec:issues}).
+
+\begin{table}[!t]
+  \caption{Other Radio Parameters}
+  \label{tab:nr}
+  \centering
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    gNB transmit power   & \qty{35}{\dBm} in total, about \qty{30.2}{\dBm} per BWP \\
+    Antenna height       & gNB \qty{25}{\m}, UE \qty{1.5}{\m} \\
+    gNB antenna          & $4 \times 8$ array \\
+    Channel model        & 3GPP UMa, LOS, no shadowing \\
+    Channel update       & Every \qty{100}{\ms} \\
+    Beamforming          & Ideal, updated every \qty{100}{\ms} \\
+    Handover             & A3-RSRP, hysteresis \qty{3}{\dB}, TTT \qty{256}{\ms}, X2 \\
+    BWP switch           & Disabled (hysteresis \qty{1000}{\dB}) \\
+    RRC                  & Ideal (no delay, no radio resources) \\
+    RLC                  & UM, \qty{10}{\mebi\byte} buffer \\
+    MAC scheduler        & PF by default (RR, MR and Qos selectable) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Applications and QoS Flows}\label{sec:config-qos}
+
+Every traffic type has a dedicated QoS flow, created with
+\code{ActivateDedicatedQosFlow} and an \code{NrQosRule} packet filter that
+matches its ports. 5G-LENA maps these 5G concepts onto its EPC model: a QoS
+flow corresponds to an EPS bearer, a 5QI to a QCI and a packet filter to a
+TFT. The 5QI fixes the resource type, priority, packet delay budget (PDB)
+and packet error rate (PER) of the flow with the standardised values
+of Table~\ref{tab:qos}. The PDB is the upper bound for the delay of a
+packet between the UE and the PGW, and the PER is the maximum share of
+packets that may be lost. These values are not chosen for this scenario:
+they are the standard values of each 5QI, so the PDB is \qty{100}{\ms}
+for voice (5QI~1), \qty{300}{\ms} for the web traffic (5QI~8) and
+\qty{10}{\ms} for the UE6 stream (5QI~80, Non-GBR low-latency eMBB).
+The BWP manager of the gNB
+places the flow on the BWP configured for its 5QI. Packets that match no
+filter use the default bearer with 5QI~9 (priority~90).
+
+\begin{table}[!t]
+  \caption{QoS Flows and Their 5QI Parameters}
+  \label{tab:qos}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Flow & 5QI & Type & Priority & PDB & PER & BWP \\
+    \midrule
+    Voice, UE0 $\leftrightarrow$ UE1 & 1  & GBR     & 20 & \qty{100}{\ms} & $10^{-2}$ & 0 \\
+    Web + saturating UDP             & 8  & Non-GBR & 80 & \qty{300}{\ms} & $10^{-6}$ & 1 \\
+    UE6 stream                       & 80 & Non-GBR & 68 & \qty{10}{\ms}  & $10^{-6}$ & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The applications are the following:
+\begin{itemize}
+  \item \textbf{Voice:} one \code{UdpClient}/\code{UdpServer} pair in each
+    direction between UE0 and UE1 on port 5004, sending \qty{172}{\byte} of
+    payload every \qty{20}{\ms}, i.e.\ \qty{80}{\kilo\bps} at the IP layer.
+  \item \textbf{Web:} the 3GPP HTTP model, with a client on each web UE and a
+    server on RH0 (UE2, UE3) or RH1 (UE4, UE5), over TCP port~80. The model
+    defaults give main objects of \qty{10710}{\byte} and embedded objects of
+    \qty{7758}{\byte} on average, a parsing time of \qty{130}{\ms} and a mean
+    reading time of \qty{30}{\s}. The servers send \qty{1460}{\byte} TCP
+    segments.
+  \item \textbf{UE6 stream:} a \code{UdpClient} on RH0 sends \qty{1000}{\byte}
+    every \qty{4}{\ms} (\qty{2}{\mega\bps}) to port 6000 of UE6, in the
+    downlink only.
+  \item \textbf{Saturating load:} with \opt{satRate}, a UDP stream on port
+    4000 to each web UE. It belongs to the web QoS flow, so web and
+    saturating packets share one RLC queue.
+\end{itemize}
+All applications start at \qty{1.0}{\s}, and the senders stop
+\qty{0.2}{\s} before the end of the simulation.
+
+The PF, RR and MR schedulers ignore the 5QI. The QoS scheduler (\code{Qos})
+serves the UEs in decreasing order of the weight
+\begin{equation}
+  w = (100 - P)\,\frac{R_\mathrm{pot}^{\,\alpha}}{R_\mathrm{avg}},
+  \label{eq:qosweight}
+\end{equation}
+where $P$ is the 5QI priority, $R_\mathrm{pot}$ the throughput the UE could
+obtain in the slot, $R_\mathrm{avg}$ its average past throughput and
+$\alpha$ the fairness exponent.
+
+\subsection{Simulation Runs and Collected Outputs}\label{sec:config-runs}
+
+Table~\ref{tab:runs} lists the runs. The normal run uses the defaults of
+Table~\ref{tab:cli}; it provides the results on mobility, delay over time,
+per-layer throughput, control messages, random access and the PCAP of the
+web session. Scenarios A to D compare the GBR and Non-GBR flows when a BWP
+is saturated. In B, a \qty{150}{\mega\bps} UDP stream to each web UE
+saturates the web BWP (BWP1). In C, the web and saturating traffic move to
+BWP0, which also carries the voice call, and D repeats C with the QoS
+scheduler. A to D last \qty{14}{\s}, because the QoS scheduler in D stops
+with an assertion at \qty{14.36}{\s} (Section~\ref{sec:issues}); the
+simulation is deterministic, so a shorter run is identical to the start of
+a longer one. Three runs with \opt{rem} produce the REM of each BWP, and
+scenario A was repeated with \opt{RngRun} set to 2, 3 and 4 to test how
+much the handover time varies.
+
+\begin{table}[!t]
+  \caption{Simulation Runs}
+  \label{tab:runs}
+  \centering
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Run & Options & Purpose \\
+    \midrule
+    Normal & none (\qty{15}{\s}) & Mobility, layers, control, RA, delay, PCAP \\
+    A$^{*}$ & none & Reference without saturation \\
+    B$^{*}$ & \opt{satRate=150Mbps} & Web BWP (BWP1) saturated \\
+    C$^{*}$ & as B, \opt{bwpWeb=0} & Voice BWP shared and saturated, PF \\
+    D$^{*}$ & as C, \opt{scheduler=Qos} & As C, with the QoS scheduler \\
+    REM & \opt{rem=1}, \opt{remBwpId=0/1/2} & Coverage and interference maps \\
+    \bottomrule
+    \multicolumn{3}{@{}l}{\scriptsize $^{*}$Also \opt{simTime=14} and \opt{netanim=0}.}
+  \end{tabularx}
+\end{table}
+
+Each run writes the following outputs:
+\begin{itemize}
+  \item \textbf{FlowMonitor:} transmitted and received packets, throughput,
+    mean delay, mean jitter and loss, $(\mathrm{Tx} - \mathrm{Rx})/\mathrm{Tx}$,
+    per flow; its \qty{1}{\ms} delay histogram gives the latency percentiles.
+    FlowMonitor numbers the flows in the order of their first packet, so
+    the flows are identified by their addresses and ports.
+  \item \textbf{5G-LENA traces:} every received transport block (SINR, MCS,
+    HARQ redundancy version, corrupted or not), the DL data SINR, the MAC,
+    RLC and PDCP statistics, and the control messages sent and received by
+    the PHY and MAC layers.
+  \item \textbf{PCAP:} the two SGi links, captured at the remote hosts.
+  \item \textbf{Added traces:} \code{Ue6Measurements.txt}, with the RSRP and
+    RSRQ of the serving and the neighbour cell measured by UE6 on BWP0 every
+    \qty{200}{\ms}, and \code{DelayOverTime.txt}, with the packet count and
+    the mean and maximum delay per UE and traffic type in \qty{100}{\ms}
+    windows. Its totals match FlowMonitor exactly.
+\end{itemize}
+Python scripts turn these files into the figures of
+Section~\ref{sec:results}.

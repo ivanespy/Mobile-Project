@@ -1,0 +1,651 @@
+% =============================================================================
+%  III. Results and analysis of network performance  (tasks 2.5 and 2.6)
+%  Sources: PROJECT_NOTES.md section 6 (findings 1-16) and 6b.
+% =============================================================================
+\section{Results and Analysis of Network Performance}\label{sec:results}
+
+In this section, values that appear in no table or figure are taken
+directly from the measurements (FlowMonitor results, PCAP captures and NR
+traces of the runs) and are marked as directly measured.
+
+\subsection{Throughput, Latency and Loss Under BWP Saturation}\label{sec:res-sat}
+% Sources: notes section 5, findings 1-4, 9, 10; numbers from runs/graphs/summary.csv
+
+Table~\ref{tab:sat} summarises the FlowMonitor results of the four
+\qty{14}{\s} scenarios, and Fig.~\ref{fig:latency} compares the latency
+distribution of a voice flow and of the web downlink with the PDB of their
+5QI. All delays are one-way; for the flows that reach a remote host they
+include the \qty{5}{\ms} SGi link.
+
+\textbf{Reference (A).} Without saturation, the voice call has a constant
+delay of \qty{16.08}{\ms} from UE0 to UE1 and \qty{17.32}{\ms} in the other
+direction, with no jitter and no loss, and the web downlink has a median
+delay of \qty{6.5}{\ms}. UE6 receives \qty{2.006}{\mega\bps} (directly measured); its losses
+come from the cell edge and are analysed in Section~\ref{sec:res-ue6}.
+
+\textbf{Saturated web BWP (B).} The four \qty{150}{\mega\bps} streams fill
+BWP1. Each web UE receives between 78 and \qty{137}{\mega\bps} of
+saturating traffic and loses 10--\qty{48}{\percent} of it (directly
+measured, per UE), and the median
+delay of the web downlink rises from 6.5 to \qty{107.5}{\ms}, with
+\qty{9.6}{\percent} of its packets beyond the \qty{300}{\ms} PDB of
+5QI~8. The voice
+call on BWP0 is not affected at all: its results are identical to those of
+A, packet for packet. Separate BWPs have separate resources, separate
+schedulers and separate frequencies, so the load of one BWP does not reach
+the flows of another. This isolation is the strongest QoS protection
+observed in the simulations.
+
+\begin{table}[!t]
+  \caption{FlowMonitor Results of Scenarios A--D}
+  \label{tab:sat}
+  \centering
+  \footnotesize
+  \begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
+    \toprule
+    Scenario & A & B & C & D \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{Voice UE0 $\to$ UE1 (GBR, 5QI 1)}} \\
+    \quad Mean delay (ms)   & 16.08 & 16.08 & 17.50 & 16.80 \\
+    \quad Jitter (ms)       & 0.00  & 0.00  & 1.39  & 0.83 \\
+    \quad Loss (\%)         & 0     & 0     & 0.16  & 0 \\
+    \multicolumn{5}{@{}l}{\textit{Voice UE1 $\to$ UE0 (GBR, 5QI 1)}} \\
+    \quad Mean delay (ms)   & 17.32 & 17.32 & 19.98 & 20.83 \\
+    \quad Jitter (ms)       & 0.00  & 0.00  & 2.38  & 2.98 \\
+    \quad Loss (\%)         & 0     & 0     & 0.31  & 0.63 \\
+    \multicolumn{5}{@{}l}{\textit{Web downlink, 4 UEs (Non-GBR, 5QI 8)}} \\
+    \quad Median delay (ms) & 6.5   & 107.5 & 279.5 & 380.5 \\
+    \quad Over PDB (\%)     & 0     & 9.6   & 43.8  & 54.3 \\
+    \quad Loss (\%)         & 1.3   & 13.2  & 22.0  & 21.4 \\
+    \multicolumn{5}{@{}l}{\textit{Saturating UDP, 4 UEs (Non-GBR, 5QI 8)}} \\
+    \quad Received (Mbit/s) & --    & 433.9 & 394.7 & 396.1 \\
+    \quad Median delay (ms) & --    & 209.5 & 315.5 & 320.5 \\
+    \quad Loss (\%)         & --    & 28.0  & 34.5  & 34.3 \\
+    \multicolumn{5}{@{}l}{\textit{UE6 stream (Non-GBR, 5QI 80)}} \\
+    \quad Mean delay (ms)   & 17.9  & 17.0  & 8.5   & 8.5 \\
+    \quad Over PDB (\%)     & 16.4  & 16.6  & 4.0   & 4.0 \\
+    \quad Loss (\%)         & 2.44  & 1.84  & 0.78  & 0.78 \\
+    \bottomrule
+  \end{tabular*}\\[2pt]
+  \parbox{\columnwidth}{\scriptsize A: reference; B: web BWP saturated;
+    C: web and saturating traffic on the voice BWP, PF; D: as C with the
+    QoS scheduler.}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth, trim=472.8 564 4.8 67.2, clip]{4_latency_distribution}\\[1mm]
+  \includegraphics[width=\columnwidth, trim=9.6 288 470.4 343.2, clip]{4_latency_distribution}
+  \caption{Latency of the voice flow UE1 $\to$ UE0 (GBR) and of the web
+    downlink (Non-GBR) in scenarios A--D. Line: minimum to maximum; bar:
+    median to 95th percentile; diamond: mean; dashed line: PDB of the 5QI.
+    The percentiles come from the \qty{1}{\ms} FlowMonitor delay histogram.}
+  \label{fig:latency}
+\end{figure}
+
+\textbf{Voice on the saturated BWP (C, D).} When the web and saturating
+traffic move to BWP0, the voice call still receives its
+\qty{80}{\kilo\bps}, but its mean delay grows by 0.7 to \qty{3.5}{\ms}, the
+jitter reaches 0.8--\qty{3.0}{\ms} and up to \qty{0.63}{\percent} of the
+packets are lost. The 95th percentile stays below \qty{22}{\ms}, yet in
+three of the four voice flows one to four packets exceed the
+\qty{100}{\ms} PDB of 5QI~1, with a maximum of 117--\qty{119}{\ms}
+(\qty{0.16}{\percent} to \qty{0.63}{\percent} of the packets; Fig.~\ref{fig:latency}
+shows the direction UE1~$\to$~UE0, the values of the other direction are
+directly measured); this remains
+within the $10^{-2}$ PER of 5QI~1. The
+cause is inter-cell interference rather than a lack of resources. Both gNBs
+now transmit at full power on BWP0 all the time, so the downlink SINR of
+the voice UEs falls from 36--\qty{51}{\dB} in A to about \qty{13.7}{\dB},
+and up to \qty{52}{\percent} of the voice transport blocks need a HARQ
+retransmission (both directly measured in the NR traces).
+
+\textbf{QoS scheduler versus PF (D versus C).} The QoS scheduler changes
+little. The voice flow UE0 $\to$ UE1 improves slightly, the opposite
+direction becomes slightly worse, and the Non-GBR flows are about the same.
+PF already favours a low-rate UE, because its small average throughput
+gives it a high PF metric, as the denominator of~\eqref{eq:qosweight} does
+for the QoS scheduler. Above all, no scheduler in the serving cell can
+remove the interference that comes from the neighbouring cell.
+
+\textbf{Non-GBR flows absorb the congestion.} The difference between the
+offered and the received saturating traffic is lost in the RLC buffer and
+on the radio link. The packets that get through wait in the
+\qty{10}{\mebi\byte} RLC queue (Table~\ref{tab:nr}): their median delay is
+210--\qty{320}{\ms} (Table~\ref{tab:sat}), and the directly measured
+maximum is 600--\qty{760}{\ms}, while their jitter, also directly
+measured, is only \qty{0.2}{\ms} because the queue is always full and every packet waits
+about as long as the previous one. The web traffic belongs to the same QoS
+flow and therefore to the same RLC queue, so web packets wait behind the
+UDP backlog and the web latency follows the UDP latency: in C and D,
+44--\qty{54}{\percent} of the web downlink packets exceed the
+\qty{300}{\ms} PDB. TCP
+reacts with retransmissions and time-outs (Section~\ref{sec:res-pcap}), and
+the web downlink throughput drops from 0.31 to 0.04--\qty{0.11}{\mega\bps}
+(directly measured). The web uplink hardly changes (directly measured), since the saturating load is downlink only.
+
+\textbf{UE6 and statistical limits.} UE6 uses BWP2, which is never
+saturated. Its directly measured 95th-percentile delay is about
+\qty{100}{\ms} in A and B but \qty{5.5}{\ms} in C and D, and
+\qty{16}{\percent} versus \qty{4}{\percent} of its packets exceed the
+\qty{10}{\ms} PDB of 5QI~80. This is not
+a QoS effect: the extra traffic changes the order in which the channel
+model draws its random numbers, so UE6 sees a different fading sequence and
+its handover happens at a different time (Section~\ref{sec:res-ue6}). Two
+further points limit the reading of the numbers. The mean hides the tail:
+UE6 in A has a mean delay of \qty{17.9}{\ms} but a directly measured
+median of \qty{5.5}{\ms}, and the \qty{5}{\ms} SGi link, which lies outside the 5G
+system, already takes half of its \qty{10}{\ms} budget. The web flows carry
+few packets, because the 3GPP HTTP model has a mean reading time of
+\qty{30}{\s}, so a single lost packet appears as several percent of loss;
+the \qty{1.3}{\percent} web loss in A corresponds to five packets
+(directly measured).
+
+\subsection{PCAP Analysis}\label{sec:res-pcap}
+% Sources: findings 16 and 7; screenshots by the user in results/
+
+\textbf{Capture point.} The two PCAP files record the SGi link of each
+remote host on the host side, as plain IP over PPP without GTP, with the
+simulation time as timestamp. They contain only the traffic of the remote
+hosts: the web sessions (TCP port 80), the UE6 stream (UDP 6000) and the
+saturating load (UDP 4000); the voice call never reaches a remote host. At
+this point downlink packets are seen when they are sent and uplink packets
+when they arrive, so radio losses show up only through their consequences:
+duplicate ACKs, retransmissions or missing uplink packets.
+
+\textbf{Normal run.} RH0 exchanged 3607 frames (\qty{3.68}{\mega\byte}): 3450 UDP frames
+of \qty{1030}{\byte} for UE6 and 157 TCP frames for UE2 and UE3. RH1
+exchanged 454 TCP frames, 444 with UE5 and 10 with UE4. Wireshark decodes
+the web traffic as TCP and not as HTTP, because the payload of the ns-3
+3GPP HTTP model is a binary header rather than HTTP text.
+
+\begin{figure*}[!t]
+  \centering
+  \begin{subfigure}{0.72\textwidth}
+    \includegraphics[width=\linewidth, trim=0 54.75 156.75 64.5, clip]{TCP_handshake_web_download}
+    \caption{Handshake, request and main object, then the embedded-object requests.}
+    \label{fig:pcap-web}
+  \end{subfigure}\\[1mm]
+  \begin{subfigure}{0.72\textwidth}
+    \includegraphics[width=\linewidth, trim=0 0 96 0, clip]{TCP_losses}
+    \caption{Five lost downlink segments: duplicate ACKs, fast retransmissions and retransmissions.}
+    \label{fig:pcap-loss}
+  \end{subfigure}
+  \caption{Web session of UE5 (7.0.0.7) in the RH1 capture of the normal
+    run, shown in Wireshark. Times are relative to the first SYN at
+    \qty{1.0176}{\s}.}
+  \label{fig:pcap}
+\end{figure*}
+
+\textbf{Web session of UE5.} Fig.~\ref{fig:pcap-web} shows the start of
+the session. As in the figure, times are relative to the first SYN, and
+sizes are TCP payloads (the \emph{Len} field); the \emph{Length} column of
+Wireshark also counts \qty{54}{\byte} of TCP, IP and link headers. The
+handshake completes after \qty{11.6}{\ms}. The UE then sends a
+\qty{350}{\byte} request for the main object, and the server answers with
+\qty{2634}{\byte} in two segments of 1460 and \qty{1174}{\byte}. After a
+pause of about \qty{0.5}{\s}, the parsing time of the client, the embedded
+objects are requested one by one with \qty{350}{\byte} requests and arrive
+with 459, 1103 and \qty{116}{\byte}, then \qty{369}{\byte} and so on
+(directly measured), one every \qty{23}{\ms}, i.e.\ one per round trip.
+Beyond Fig.~\ref{fig:pcap-web}, a larger object leaves the server as a burst
+of ten \qty{1460}{\byte} segments, the initial TCP window, and the RTT
+measured by Wireshark is \qty{11.5}{\ms} at minimum, which is twice the \qty{5}{\ms} SGi delay plus
+one downlink and one uplink radio transmission, 20--\qty{22}{\ms} on
+average and \qty{212}{\ms} at most (all directly measured in the
+capture).
+
+\textbf{Losses seen from the server.} Fig.~\ref{fig:pcap-loss} shows the
+only loss event of the session: five downlink segments lost at about
+\qty{0.78}{\s} (\qty{1.79}{\s} of simulation time). UE5 sends three duplicate ACKs, and the server recovers
+with two fast retransmissions and three further retransmissions. This
+agrees with the directly measured PDCP statistics (277 downlink packets
+sent, 272 received) and with the \qty{1.8}{\percent} loss reported by
+FlowMonitor.
+
+\textbf{Uplink loss in scenario A.} An uplink loss leaves a different
+trace. No figure shows this case; the following values are directly
+measured in the NR traces and the FlowMonitor results. In scenario A, the first SYN of UE4 was
+sent in an uplink transport block with MCS~22, chosen from a
+\qty{19}{\dB} SINR estimate while the actual SINR was \qty{12.9}{\dB}. The
+block was corrupted (BLER 0.998) and no HARQ retransmission followed, so
+the SYN never reached RH1 and is absent from the capture. TCP sent it again
+after its \qty{3}{\s} connection time-out, and the copy arrived at
+\qty{4.106}{\s}. This single packet is the whole ``\qty{14}{\percent}
+loss'' of that flow (seven packets sent, six received); with other seeds
+the flow has no loss.
+
+\textbf{Saturated run C compared with A.} No screenshot of the saturated
+runs is included; all the values of this paragraph are directly measured
+in the captures and in the FlowMonitor results. In C, the RH0 capture holds
+346\,000 frames (\qty{493}{\mega\byte}) in \qty{12.8}{\s}. The saturating UDP leaves the host at a
+constant 53\,572 frames per \qty{2}{\s}, about \qty{153}{\mega\bps} per UE
+including headers, while FlowMonitor counts 79--\qty{108}{\mega\bps}
+received per UE: the capture shows the offered load, and the difference is
+lost in the RLC buffer and on the radio link. The web TCP connections
+stall. Only 35 web frames pass in the first \qty{2}{\s} (93 in A), the mean
+RTT rises from \qty{20}{\ms} to \qty{813}{\ms} with a maximum of
+\qty{8.6}{\s}, and the capture contains 12 retransmissions and 2 spurious
+retransmissions. The same segment to UE2 (sequence number 43801) is sent
+at 3.17, 5.38 and \qty{9.81}{\s}: the retransmission time-out doubles after
+each failure, and the web session stops for seconds at a time. The
+spurious retransmissions show that the queueing delay has grown longer
+than the TCP time-out, so TCP resends segments that were only delayed.
+
+\subsection{Radio Environment Maps}\label{sec:res-rem}
+% Source: finding 15; figure = first row (BWP0) of runs/graphs/8_rem_all_bwps.png
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth, trim=0 549.4 0 47.6, clip]{8_rem_all_bwps}
+  \caption{Radio environment maps of BWP0 (UMa LOS, \qty{30.2}{\dBm} per
+    BWP, $z = \qty{1.5}{\m}$): SNR with the best beam and no interference
+    (left), worst-case SINR with a fully loaded interferer (centre; white
+    dashed line: \qty{0}{\dB}) and interference power spectral density
+    (right). The arrow is the path of UE6 and the cross its handover point
+    in the normal run. The maps of BWP1 and BWP2 are practically
+    identical.}
+  \label{fig:rem}
+\end{figure*}
+
+\code{NrRadioEnvironmentMapHelper} produced the maps in its coverage-area
+mode, one run per BWP, on a grid from $-50$ to \qty{350}{\m}
+in $x$ (\qty{4}{\m} steps) and from 50 to \qty{250}{\m} in $y$
+(\qty{2}{\m} steps) at the UE height of \qty{1.5}{\m}. In this mode the
+SNR map assumes the best beam pair towards the best gNB without
+interference, and the SINR map is a worst case in which the other gNB also
+points a beam at the location and transmits all the time. Fig.~\ref{fig:rem}
+shows the BWP0 maps. Each point is computed on its own, without time or
+mobility, and keeps the best of the two gNBs; the maps therefore assume
+ideal, instantaneous association and do not include the hysteresis and
+time-to-trigger of the handover, whose effect appears only along the path
+of UE6 (Section~\ref{sec:res-ue6}).
+
+Fig.~\ref{fig:rem} shows the maps as colours; the numerical values below
+are directly measured in the REM output files.
+
+\textbf{Coverage.} The SNR lies between 0.7 and \qty{58}{\dB} and is
+positive everywhere, mostly between 20 and \qty{40}{\dB}, so the whole
+$400 \times \qty{200}{\m}$ area is covered. The dark X-shaped bands and
+arcs, symmetric around each gNB, are the nulls and side lobes of the
+$4 \times 8$ array and of its element pattern, seen at different elevation
+angles from the \qty{25}{\m} high gNB.
+
+\textbf{Interference.} The worst-case SINR ranges from $-19$ to
+\qty{55}{\dB}, and \qty{15}{\percent} of the area is below \qty{0}{\dB}.
+These areas lie between the gNBs and along their axis ($y = \qty{150}{\m}$),
+where both gNBs see the location in line of sight close to their
+boresight; the IPSD map shows the same lobe structure, with the strongest
+interference along the axis. UE0, on the axis between the gNBs, has the
+best SNR of the cell (\qty{36}{\dB}) but a worst-case SINR of only about
+\qty{0}{\dB}. UE3, on the axis outside the gNBs, has 37 and \qty{6}{\dB};
+UE1 and UE5 have 23 and \qty{16}{\dB}, and UE2 and UE4 23 and
+18--\qty{19}{\dB}. Along the path of UE6 the SNR stays near
+\qty{30}{\dB}, while the worst-case SINR goes from \qty{5}{\dB} at the
+start to \qty{12}{\dB} near $x = \qty{100}{\m}$, drops to 1--\qty{3}{\dB}
+between $x = 122$ and \qty{162}{\m} and recovers to 15--\qty{20}{\dB}
+around $x = \qty{200}{\m}$. That stretch is the cell-edge zone in which the
+handover ($x = \qty{146.6}{\m}$) and the losses of UE6 occur
+(Section~\ref{sec:res-ue6}).
+
+\textbf{BWPs and measured SINR.} The three BWPs have the same power, the
+same \qty{100}{\MHz} bandwidth and nearly the same frequency, hence the
+same path loss, and the numerology does not change the power spectral
+density. The differences between the BWPs in Sections~\ref{sec:res-sat}
+and~\ref{sec:res-ue6} therefore come from load, scheduling and slot
+length, not from coverage. The worst-case map is an upper bound on the
+interference. In scenario A, where the neighbour gNB only beams at its own
+UEs, the voice UEs measured a downlink SINR of 36--\qty{51}{\dB}; in C and
+D, with the neighbour fully loaded on BWP0, they measured about
+\qty{13.7}{\dB}, between the two maps (directly measured,
+Section~\ref{sec:res-sat}).
+
+\subsection{Moving UE: Signal Level, SINR and Cell Reselection}\label{sec:res-ue6}
+% Sources: findings 5, 8, 13, 15 (open question), notes section 5;
+% figure = runs/graphs/6_ue6_signal_sinr.png (normal run), main title clipped
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth, trim=8.6 10.6 9.6 28.8, clip]{6_ue6_signal_sinr}
+  \caption{UE6 in the normal run against its distance from gNB0 (top axis:
+    distance from gNB1). Top: RSRP of the serving and the neighbour cell
+    on BWP0, every \qty{200}{\ms} (dots) and averaged over \qty{1}{\s}.
+    Middle: SINR of every downlink data block on BWP2. Bottom: share of
+    corrupted downlink blocks per \qty{100}{\ms}. Dashed line: handover;
+    dotted line: midpoint between the gNBs.}
+  \label{fig:ue6}
+\end{figure}
+
+Fig.~\ref{fig:ue6} follows UE6 along its path in the normal run. The
+distance is measured from gNB0; because the path runs \qty{20}{\m} beside
+the gNB axis, the midpoint is \qty{102}{\m} from both gNBs, and since the
+applications start at \qty{1}{\s} the SINR curve begins about \qty{45}{\m}
+from gNB0. The RSRP is measured on the primary BWP (BWP0), which 5G-LENA
+uses for the handover decision, while the SINR is measured on BWP2, which
+carries the data of UE6. Both belong to the same carrier and the same
+position: UE6 is attached to one cell and uses its three BWPs at once, but
+only the measurement reports of BWP0 can trigger the A3 event. On BWP2 the
+RSRP would follow the same trend with a different fading pattern, about
+\qty{6}{\dB} higher, since RSRP is measured per subcarrier and BWP2 has
+four times fewer subcarriers for the same power.
+
+\textbf{Signal level and cell reselection.} The RSRP of the serving cell~1
+falls from about $-101$ to \qty{-120}{\dBm}, and that of cell~2 rises from
+about $-122$ to \qty{-108}{\dBm}. Consecutive samples differ by
+5--\qty{10}{\dB} because of fast fading; the \qty{1}{\s} average shows the
+trend, and the two curves cross between 80 and \qty{100}{\m} from gNB0. The
+logs confirm the cell change (directly measured): the handover starts at
+\qty{6.656}{\s}, the first data block from cell~2 arrives at
+\qty{6.661}{\s}, at \qty{98.7}{\m} from gNB0 ($x = \qty{146.6}{\m}$), and UE6 continues in
+cell~2 with RNTI~4 and the same IP address. The handover happens slightly
+before the midpoint because fading made cell~2 appear at least
+\qty{3}{\dB} stronger for the whole \qty{256}{\ms} time-to-trigger. After
+it, the new serving cell remains the stronger one, so there is no
+ping-pong.
+
+\textbf{SINR and errors.} The downlink SINR on BWP2 is 12--\qty{20}{\dB}
+between 55 and \qty{70}{\m} from gNB0. Between about 70 and \qty{125}{\m}
+it collapses to $-10$ to \qty{+5}{\dB}, with deep fades down to
+\qty{-25}{\dB}, and it recovers to 20--\qty{25}{\dB} as UE6 approaches
+gNB1. It is slightly lower again very close to a gNB (\qty{45}{\m} from
+gNB0, less than \qty{30}{\m} from gNB1), where the UE lies below the main
+lobe of the \qty{25}{\m} high array. The edge zone continues for about
+\qty{25}{\m} after the handover, because UE6 is then about \qty{100}{\m}
+from both gNBs and even the better cell is weak. In this zone 20 to
+\qty{100}{\percent} of the downlink blocks per \qty{100}{\ms} are
+corrupted, against almost none beyond \qty{130}{\m}. The losses of UE6
+therefore come from the cell edge and not from the handover procedure,
+whose random access takes only about \qty{1}{\ms}
+(Section~\ref{sec:res-ra}). Over the run, according to the directly
+measured FlowMonitor results, UE6 received 3372 of 3450 packets (\qty{2.26}{\percent} loss) at \qty{2.009}{\mega\bps}; its minimum
+delay of \qty{5.3}{\ms} is the \qty{5}{\ms} SGi link plus about
+\qty{0.3}{\ms} over the air, while the mean of \qty{17.0}{\ms} and the
+maximum of \qty{201}{\ms} come from HARQ retransmissions and queueing at
+the edge.
+
+One point remains open. In the edge zone the measured SINR is far below
+the best-beam SNR of the REM (about \qty{30}{\dB}) and close to its
+worst-case SINR, yet gNB1 sends no downlink data on BWP2 before the
+handover, as the reception trace shows. The low SINR is therefore not
+explained by data interference from the neighbour cell. Possible causes
+are the fast fading of a single channel realisation compared with the
+averaged REM, the beam update interval of \qty{100}{\ms} or other
+signals of the neighbour cell; the simulations do not separate them.
+
+\textbf{Randomness of the handover time.} Near the cell edge, fast fading
+decides when the \qty{3}{\dB} margin has held for \qty{256}{\ms}, so the
+handover time is random. The following start times are directly
+measured in the logs of test runs. Scenario A without load gave handover
+starts at
+9.056, 10.056 and \qty{8.456}{\s} with \opt{RngRun} 2, 3 and 4, against
+\qty{6.656}{\s} with the default seed, and small extra loads of
+\qty{1}{\mega\bps} gave 8.856 and \qty{10.256}{\s}. The handover thus moves
+between 6.7 and \qty{10.3}{\s} without any congestion. In scenarios B, C
+and D it started at 9.656, 9.856 and \qty{9.856}{\s}: the extra traffic
+changes the order in which the channel model draws its random numbers, so
+UE6 sees another fading sequence. The start times fall on a
+\qty{200}{\ms} grid, the period of the measurement reports. The handover
+of A and of the normal run at \qty{146.6}{\m} is an early one caused by
+fading, and a fair comparison between scenarios would need the average of
+several seeds.
+
+\subsection{Average Delay of Each UE over Time}\label{sec:res-delay}
+% Source: finding 14; figure = runs/graphs/7_delay_over_time_all.png (normal run)
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{7_delay_over_time_all}
+  \caption{Mean delay of each UE per \qty{0.5}{\s} window in the normal
+    run (logarithmic scale), from \code{DelayOverTime.txt}. Voice and UE6:
+    one-way packet delay of the received traffic; web: request delay in the
+    uplink and object download time in the downlink. Dashed line: handover
+    of UE6.}
+  \label{fig:delay}
+\end{figure}
+
+Fig.~\ref{fig:delay} shows the average delay of every UE over the normal
+run. For the voice and UE6 traffic the delay is the one-way delay of each
+packet; for the web it is the one-way delay of a request in the uplink and,
+in the downlink, the time between the server sending an object and the UE
+receiving its last byte.
+
+\textbf{Voice.} Both voice UEs show a flat line for the whole run:
+\qty{17.32}{\ms} for the packets received by UE0 and \qty{16.08}{\ms} for
+those received by UE1, without jitter. The directly measured PDCP
+statistics split this delay into \qty{15.08}{\ms} (UE0) or \qty{16.32}{\ms} (UE1) in the uplink and
+about \qty{1.0}{\ms} in the downlink, while the path through the core adds
+nothing. About \qty{94}{\percent} of the voice delay is therefore uplink
+access: the UE sends a scheduling request, waits for a grant, receives a
+small first grant that forces it to send the packet in three RLC segments,
+reports its buffer and only then gets a grant large enough for the rest.
+
+\textbf{UE6.} The delay of UE6 is \qty{5.5}{\ms} (the \qty{5}{\ms} SGi
+link plus about \qty{0.5}{\ms} on the radio) while it is close to a gNB,
+between 2 and \qty{4}{\s} and after \qty{9.3}{\s}. During the first second
+of traffic it is about \qty{16}{\ms}, while link adaptation settles at a
+low initial SINR. Between 4 and \qty{6.5}{\s} and between 8 and
+\qty{9}{\s} the window means reach 35--\qty{80}{\ms}, with single packets
+up to about \qty{200}{\ms}; these are the two halves of the edge zone of
+Fig.~\ref{fig:ue6}. The handover itself, at \qty{6.66}{\s}, causes no
+peak: the windows around it stay near \qty{15}{\ms}, because the X2
+forwarding and the RRC are ideal and the random access lasts about
+\qty{1}{\ms}. The second bump comes after the handover, when UE6 is still
+about \qty{100}{\m} from gNB1.
+
+\textbf{Web.} The web UEs contribute few points. With a mean reading time
+of \qty{30}{\s}, each UE loads about one page in \qty{15}{\s}: UE2 and UE4
+received one object each, UE3 14 and UE5 39 (directly measured). Requests take
+16--\qty{18}{\ms} in the uplink (about \qty{12}{\ms} of uplink access
+plus the \qty{5}{\ms} SGi link), and objects take 5.5--\qty{8}{\ms} in the
+downlink, up to \qty{18}{\ms} for a larger one. A longer run, for example
+\qty{60}{\s}, would be needed for a statistically useful web curve. The
+saturated runs A to D were made before this trace was added, so the figure
+covers only the normal run.
+
+\subsection{Throughput at the Application, RLC and MAC Layers}\label{sec:res-layers}
+% Source: finding 12 (normal run)
+
+Table~\ref{tab:layers} compares the throughput of two downlink flows of the
+normal run at each layer of the user-plane protocol stack,
+computed as bytes $\times 8 / \qty{13.8}{\s}$,
+the time during which the applications are active. The application and IP
+values come from FlowMonitor, the PDCP and RLC values from the end-to-end
+statistics of 5G-LENA and the MAC values from the MAC statistics, which
+list the scheduled transport blocks. The decoded blocks and the HARQ
+retransmissions were counted in the reception trace (blocks not corrupted,
+and redundancy version above zero). Two quirks of the traces had to be
+handled: the RLC and PDCP files hold the totals of the whole run in a
+single line labelled 0--\qty{0.25}{\s}, and the downlink MAC statistics
+list only new transmissions, with IMSI~0, so each block was mapped to its
+UE through the cell and the RNTI.
+
+\begin{table}[!t]
+  \caption{Downlink Throughput per Layer in the Normal Run (kbit/s)}
+  \label{tab:layers}
+  \centering
+  \footnotesize
+  \begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+    \toprule
+    Layer & Voice to UE0 & UE6 stream \\
+    \midrule
+    Application payload            & 68.8  & 2000.0 / 1954.8 \\
+    IP (FlowMonitor)               & 80.0  & -- / 2009.5 \\
+    PDCP                           & 80.8  & 2059.4 / 2013.4 \\
+    RLC                            & 81.6  & 2070.7 / 2033.0 \\
+    MAC, new transmissions         & 108.0 & 2149.6 \\
+    MAC, decoded blocks            & --    & 2110.8 \\
+    MAC, with HARQ retransmissions & --    & 2915.0 \\
+    \bottomrule
+  \end{tabular*}\\[2pt]
+  \parbox{\columnwidth}{\scriptsize Two values: sent / received. Voice:
+    690 packets of \qty{172}{\byte}, one transport block each, no loss.}
+\end{table}
+
+\textbf{Voice.} Each layer adds a fixed header to every packet: 28~bytes
+of UDP and IP, 2 of PDCP and 2 of RLC in unacknowledged mode, so the
+\qty{172}{\byte} payload becomes a \qty{204}{\byte} RLC PDU. The MAC
+transport block is about \qty{270}{\byte}, because the MAC adds a
+subheader and pads the block to a size fixed by the number of resource
+blocks and the MCS. Relative to the payload, the headers add
+\qty{16}{\percent} and the MAC level \qty{57}{\percent}. The uplink, which
+Table~\ref{tab:layers} does not show, is less efficient still; its values
+are directly measured. UE0 sends 2070 RLC PDUs for 690 packets, three
+segments per packet, because the first grant after a scheduling request is
+small (Section~\ref{sec:res-delay}); the RLC throughput rises to
+\qty{83.2}{\kilo\bps} and the MAC throughput to \qty{142.1}{\kilo\bps},
+with padding and buffer status reports. Counting its HARQ
+retransmissions, the uplink MAC of UE1 carries \qty{177.0}{\kilo\bps}, of
+which \qty{60}{\kilo\byte} are retransmitted data.
+
+\textbf{UE6.} The large packets of UE6 suffer much less from headers:
+\qty{3}{\percent} at the IP layer and \qty{7}{\percent} at the MAC for new
+transmissions. The cell edge, however, changes the picture; the packet
+and block counts below are directly measured. The RLC sends 9728 PDUs for 3449 SDUs, 2.8 segments per packet, because the small
+transport blocks at the edge cannot carry a whole packet; the difference
+between the RLC and PDCP rates is exactly the 2-byte header of these PDUs
+(\qty{19456}{\byte}). At the MAC, 6084 of the 15\,812 transmitted blocks
+are HARQ retransmissions, which add \qty{1.32}{\mega\byte} on the air, or
+\qty{36}{\percent}. When HARQ gives up, RLC UM does not retransmit, so the
+77 packets lost in this way become the \qty{2.26}{\percent} loss seen by
+the application.
+
+\textbf{Web.} The web downlink of UE5, which Table~\ref{tab:layers} does
+not show, has the opposite effect (directly measured): 277 PDCP SDUs travel
+in only 109 RLC PDUs, because the RLC of 5G-LENA, derived from
+LTE, concatenates several SDUs into one PDU. In NR, RLC concatenation was
+removed and the MAC multiplexes the SDUs instead. With large blocks and
+little padding, the MAC overhead of the web traffic is only
+\qty{0.7}{\percent}.
+
+In short, the per-packet overhead makes small packets expensive, the MAC
+throughput on the air exceeds the application throughput because of
+headers, padding and HARQ, and the received throughput decreases from layer
+to layer whenever blocks are lost. No header compression (ROHC) is
+modelled.
+
+\subsection{Control Messages Between UEs and gNBs}\label{sec:res-ctrl}
+% Sources: notes section 6b and finding 11 (normal run, 15 s)
+
+Table~\ref{tab:ctrl} lists the control messages that 5G-LENA exchanges
+between the UEs and the gNBs, with their purpose and the number sent in
+the normal run, taken from the PHY and MAC control-message traces. The RRC
+messages (connection setup, reconfiguration, measurement reports, handover
+command) and the X2 messages do not appear in these traces: with ideal RRC
+they are delivered at once and use no radio resources.
+
+\begin{table}[!t]
+  \caption{Control Messages and Their Purpose (Normal Run, \qty{15}{\s})}
+  \label{tab:ctrl}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+    \toprule
+    Message & Purpose & Sent \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{gNB $\to$ UE}} \\
+    MIB      & Broadcast in subframe 0 of every frame: minimum information
+               to decode the cell; the first thing a UE reads & 3000 \\
+    SIB1     & Broadcast in subframe 5: cell identity and access
+               parameters, including the RACH configuration & 3000 \\
+    RAR      & Msg2, answer to preambles: timing advance, temporary RNTI,
+               first uplink grant & 3 \\
+    DL DCI   & Downlink allocation of a slot: resource blocks, MCS, HARQ
+               process; one per transport block & 1380/191/15812$^{*}$ \\
+    UL DCI   & Uplink grant: when and where the UE may transmit & -- \\
+    \multicolumn{3}{@{}l}{\textit{UE $\to$ gNB}} \\
+    Preamble & Msg1, starts the random access & 8 \\
+    SR       & One-bit request for an uplink grant & 2760/177/0$^{*}$ \\
+    BSR      & Bytes waiting in the UE buffer, to size the grant (MAC
+               control element in the uplink data) & 5072 \\
+    DL CQI   & Downlink channel quality, used to choose the MCS & as DL DCI \\
+    DL HARQ  & ACK or NACK for each downlink transport block & as DL DCI \\
+    SRS      & Sounding signal for uplink channel estimation and beam
+               management & 5244/10489/20977$^{*}$ \\
+    \bottomrule
+  \end{tabularx}\\[2pt]
+  \parbox{\columnwidth}{\scriptsize $^{*}$BWP0/BWP1/BWP2. MIB and SIB1 are
+    sent on BWP0 only.}
+\end{table}
+
+\textbf{Broadcast and access.} Each gNB sends one MIB and one SIB1 per
+\qty{10}{\ms} frame on BWP0, the primary BWP, which gives
+$2 \times 1500 = 3000$ of each in \qty{15}{\s}. The eight preambles are the
+seven initial accesses and the handover of UE6. Only three RARs were
+needed: one per cell for the initial access, since a single RAR answers all
+the preambles received by that cell, and one for the handover.
+
+\textbf{Downlink.} Every downlink transport block has one DL DCI and is
+answered by one CQI report and one HARQ feedback, so the three counts are
+equal. On BWP0 the 1380 DCIs equal the number of voice packets: each packet
+fits in one block. On BWP2, 15\,812 blocks carry the 3450 packets of UE6,
+4.6 blocks per packet, because of the low MCS and the HARQ retransmissions
+at the cell edge.
+
+\textbf{Uplink.} Scheduling requests appear only where there is uplink
+data: 2760 on BWP0 for the voice call, about two per voice packet because
+the SR is repeated until the grant arrives, 177 on BWP1 for the web, and
+none on BWP2, since UE6 only receives. For the same reason UE6 sends no
+BSR. The gNB MAC received only 4378 of the 5072 BSRs (the 4378 directly
+measured): a BSR travels inside
+an uplink transport block and is lost with it when the block is corrupted.
+Each UE sends an SRS every 80 slots, i.e.\ every 20, 10 and \qty{5}{\ms} on
+BWP0, BWP1 and BWP2, so the 1:2:4 ratio of the SRS counts follows the
+numerology.
+
+\textbf{Reading the traces.} The gNB trace labels the uplink grants
+``UL\_UCI'', although they are uplink DCIs. The UE PHY traces record about
+3.5 times (directly measured) as many received messages as the gNBs sent, because every UE of
+a cell hears every DCI of that cell and its MAC keeps only those addressed
+to its RNTI.
+
+\subsection{Random Access Time}\label{sec:res-ra}
+% Source: finding 11 and notes section 6b (normal run)
+
+Table~\ref{tab:ra} gives the random access time of every UE in the normal
+run, measured from the start of the procedure to the reception
+of the RAR.
+All seven UEs performed their initial access at the same moment and in the
+same way. The intermediate times below are directly measured in the
+traces; Table~\ref{tab:ra} gives Msg1 and Msg2. After the MIB at
+\qty{0}{\ms} and the SIB1 at \qty{5}{\ms}, each UE waited about \qty{0.48}{\ms} for the next PRACH occasion, sent its
+preamble at \qty{16.48}{\ms}, and the gNB received it at
+\qty{16.50}{\ms}. The gNB scheduled the RAR at the next subframe boundary,
+\qty{17.000}{\ms}, and the UE received it one OFDM symbol later (about
+\qty{17.9}{\micro\s} with numerology~2), at \qty{17.018}{\ms}. The access
+therefore took \qty{1.018}{\ms} for every UE. There were no collisions:
+the four UEs of cell~1 and the three of cell~2 chose different preamble
+identifiers, so one RAR per cell answered all of them.
+
+\begin{table}[!t]
+  \caption{Random Access Time per UE (Normal Run)}
+  \label{tab:ra}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}clrrr@{}}
+    \toprule
+    UEs        & Cell & Access   & Msg1 (ms) & Msg2 (ms) & Time (ms) \\
+    \midrule
+    UE0/2/4/6  & 1    & Initial  & 16.48     & 17.018    & 1.018 \\
+    UE1/3/5    & 2    & Initial  & 16.48     & 17.018    & 1.018 \\
+    UE6        & 2    & Handover & 6656.48   & 6657.02   & 1.017 \\
+    \bottomrule
+  \end{tabular*}\\[2pt]
+  \parbox{\columnwidth}{\scriptsize Msg1: preamble sent; Msg2: RAR
+    received. Initial access contention-based, handover contention-free.}
+\end{table}
+
+The handover access of UE6 to cell~2 is contention-free: the target cell
+assigns a dedicated preamble (identifier~52, directly measured), so no
+collision is possible.
+The preamble left at \qty{6.65648}{\s} and the RAR arrived at
+\qty{6.65702}{\s}, \qty{1.017}{\ms} after the start of the procedure. The
+interruption is this short because the RRC and X2 exchanges are ideal.
+
+These values are the MAC-level access time, from Msg1 to Msg2. A real
+four-step procedure continues with Msg3 (RRC setup request) and Msg4 (RRC
+setup and contention resolution), which add a few milliseconds; here they
+are instantaneous, and the RRC connection is reported as established at
+the same \qty{17}{\ms}. A preamble collision would have added a back-off
+and a longer access.
